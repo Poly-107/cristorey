@@ -44,11 +44,16 @@ class FuneralPackageController extends Controller
         return redirect()->route('servicios.index')->with('success', 'Servicio funerario actualizado.');
     }
 
-    public function destroy(FuneralPackage $funeralPackage)
+    public function toggleActive(FuneralPackage $funeralPackage)
     {
-        $funeralPackage->delete();
+        $funeralPackage->update(['active' => ! $funeralPackage->active]);
 
-        return redirect()->route('servicios.index')->with('success', 'Servicio funerario eliminado del catálogo.');
+        return back()->with(
+            'success',
+            $funeralPackage->active
+                ? 'Servicio funerario activado y disponible para nuevas cotizaciones.'
+                : 'Servicio funerario desactivado. Se conserva en el historial y no aparece en nuevas selecciones.'
+        );
     }
 
     private function validateData(Request $request): array

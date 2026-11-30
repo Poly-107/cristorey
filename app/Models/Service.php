@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ServiceIntegrity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,9 +15,38 @@ class Service extends Model
         'viewing_room', 'status', 'notes',
     ];
 
+    protected $appends = ['integrity'];
+
     protected function casts(): array
     {
-        return ['service_date' => 'date'];
+        return [
+            'service_date' => 'date',
+            'integrity_sealed_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (Service $service): void {
+            $hash = ServiceIntegrity::hash($service);
+
+            if ($service->integrity_hash === $hash) {
+                return;
+            }
+
+            $service->forceFill([
+                'integrity_hash' => $hash,
+                'integrity_sealed_at' => now(),
+            ])->saveQuietly();
+        });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getIntegrityAttribute(): array
+    {
+        return ServiceIntegrity::summary($this);
     }
 
     public function product(): BelongsTo

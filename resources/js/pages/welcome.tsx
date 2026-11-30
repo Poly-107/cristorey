@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Check, Clock3, Mail, MapPin, Package, Phone, ShieldCheck } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import BrandWordmark from '@/components/brand-wordmark';
 import { clp } from '@/components/funeraria/ui';
 import { dashboard, login } from '@/routes';
 
@@ -42,12 +43,14 @@ export default function Welcome() {
                 <header className="border-b border-[#e5dfd5] bg-white/80 backdrop-blur">
                     <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
                         <div className="flex items-center gap-3">
-                            <span className="flex size-10 items-center justify-center rounded-lg bg-gradient-to-br from-[#7b68ae] to-[#2d2542] text-white">
-                                <AppLogoIcon className="size-5 fill-current" />
-                            </span>
-                            <div>
-                                <p className="text-sm leading-tight font-semibold">Funeraria Cristo Rey</p>
-                                <p className="text-xs text-[#8b8495]">Temuco, Chile</p>
+                            <div className="flex items-center gap-2.5 rounded-xl bg-gradient-to-br from-[#7b68ae] to-[#2d2542] px-3.5 py-2 text-white shadow-sm">
+                                <AppLogoIcon className="size-6 fill-current text-white/90" />
+                                <div>
+                                    <BrandWordmark className="block text-lg leading-none" />
+                                    <p className="mt-1 text-[9px] font-medium tracking-[0.22em] text-white/70 uppercase">
+                                        Funeraria · Temuco
+                                    </p>
+                                </div>
                             </div>
                         </div>
                         <Link
@@ -104,7 +107,7 @@ export default function Welcome() {
                                 <div className="absolute -right-16 -bottom-16 size-72 rounded-full border border-white/10" />
                                 <div className="absolute -right-4 -bottom-24 size-72 rounded-full border border-white/10" />
                                 <AppLogoIcon className="size-14 fill-current opacity-90" />
-                                <h2 className="mt-10 text-3xl font-semibold">Cristo Rey</h2>
+                                <BrandWordmark as="h2" className="mt-10 block text-4xl" />
                                 <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">
                                     Una casa funeraria dedicada a acompañar a las familias de Temuco
                                     con dignidad, calidez y compromiso.

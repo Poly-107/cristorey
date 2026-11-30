@@ -14,6 +14,7 @@ type Props = {
         status: string;
         notes: string | null;
         product: { name: string; category: string; material: string | null; price_clp: number } | null;
+        integrity: { algorithm: string; hash: string; short_hash: string; state: string; sealed_at: string | null };
     };
     company: { name: string; address: string; phone: string; email: string };
 };
@@ -81,6 +82,9 @@ export default function PrintServiceOrder({ service, company }: Props) {
                     )}
 
                     <footer className="mt-16 border-t border-[#e5dfd5] pt-6 text-center text-xs text-[#8b8495]">
+                        <p className="mb-2 break-all font-mono text-[10px]">
+                            Huella {service.integrity.algorithm}: {service.integrity.hash}
+                        </p>
                         Documento generado por el sistema de gestión de Funeraria Cristo Rey · Temuco, Chile
                     </footer>
                 </article>

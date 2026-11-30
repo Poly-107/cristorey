@@ -46,15 +46,16 @@ class CatalogController extends Controller
         return redirect()->route('catalogo.index')->with('success', 'Producto actualizado.');
     }
 
-    public function destroy(CatalogItem $catalogItem)
+    public function toggleActive(CatalogItem $catalogItem)
     {
-        if ($catalogItem->services()->exists() || $catalogItem->reservations()->exists()) {
-            return back()->with('error', 'No se puede eliminar: el producto está asociado a expedientes o reservas. Puede desactivarlo.');
-        }
+        $catalogItem->update(['active' => ! $catalogItem->active]);
 
-        $catalogItem->delete();
-
-        return redirect()->route('catalogo.index')->with('success', 'Producto eliminado.');
+        return back()->with(
+            'success',
+            $catalogItem->active
+                ? 'Producto activado y disponible para nuevas selecciones.'
+                : 'Producto desactivado. Se conserva en el historial y no aparece en nuevas selecciones.'
+        );
     }
 
     private function validateData(Request $request): array

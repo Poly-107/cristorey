@@ -158,19 +158,21 @@ class ReportController extends Controller
 
     private function invoices(array $filters): array
     {
-        $items = Invoice::with('service')
+        $items = Invoice::with(['service', 'reservation'])
             ->whereBetween('issue_date', [$filters['start'], $filters['end']])
             ->orderBy('issue_date')->get();
 
         return [
-            'columns' => ['Folio', 'Fecha', 'Expediente', 'Fallecido/a', 'Neto', 'IVA', 'AFP', 'Copago', 'Total', 'Estado'],
+            'columns' => ['Folio', 'Fecha', 'Origen', 'Cliente / Fallecido', 'Neto', 'IVA', 'AFP', 'Copago', 'Total', 'Estado'],
             'rows' => $items->map(fn (Invoice $invoice) => [
                 'id' => $invoice->id,
                 'cells' => [
                     $invoice->folio,
                     $this->date($invoice->issue_date),
-                    $invoice->service?->code ?? '—',
-                    $invoice->service?->deceased_name ?? '—',
+                    $invoice->service
+                        ? 'Expediente '.$invoice->service->code
+                        : ($invoice->reservation ? 'Reserva '.$invoice->reservation->folio : '—'),
+                    $invoice->service?->deceased_name ?? $invoice->reservation?->customer_name ?? '—',
                     Funeraria::money($invoice->net_amount),
                     Funeraria::money($invoice->iva_amount),
                     $invoice->afp_discount > 0 ? '-'.Funeraria::money($invoice->afp_discount) : Funeraria::money(0),

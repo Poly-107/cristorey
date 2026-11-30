@@ -195,7 +195,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                 <PageHeader
                     title="Boletas y Detalle de Cobros"
                     subtitle="Emita desde un expediente o desde una reserva. Desglose de ítems, IVA, Cuota Mortuoria AFP y copago familiar."
-                    actions={<Button onClick={openCreate} disabled={services.length === 0}><Plus className="size-4" /> Emitir boleta</Button>}
+                    actions={<Button onClick={openCreate} disabled={services.length === 0}><Plus className="size-4" /> Imprimir boleta</Button>}
                 />
 
                 <div className="mb-5 rounded-lg border border-[#d8e8d5] bg-[#f4fbf2] p-3 text-sm text-[#2f6b45]">
@@ -271,7 +271,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                 <p className="mt-3 text-xs text-[#8b8495]">Las boletas anuladas se conservan para auditoría y no se consideran en los totales.</p>
             </div>
 
-            <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Editar boleta ${editing.folio}` : 'Emitir boleta'} wide>
+            <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Editar boleta ${editing.folio}` : 'Imprimir boleta'} wide>
                 <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="space-y-5">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Expediente vinculado (opcional)">
@@ -373,7 +373,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
 
                     <div className="flex justify-end gap-2 border-t border-[#e5dfd5] pt-4">
                         <Button variant="light" onClick={() => setOpen(false)}>Cancelar</Button>
-                        <Button type="submit">{editing ? 'Guardar cambios' : 'Emitir boleta'}</Button>
+                        <Button type="submit">{editing ? 'Guardar cambios' : 'Imprimir boleta'}</Button>
                     </div>
                 </form>
             </Modal>

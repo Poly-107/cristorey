@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Archive, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Archive, ExternalLink, Pencil, Plus, Power } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
     Badge,
@@ -11,7 +11,6 @@ import {
     Modal,
     PageHeader,
     clp,
-    deleteRecord,
 } from '@/components/funeraria/ui';
 
 type Item = {
@@ -145,7 +144,7 @@ export default function Catalog({ items, categories }: Props) {
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {visible.map((item) => (
-                            <Card key={item.id} padded={false} className="overflow-hidden">
+                            <Card key={item.id} padded={false} className={`overflow-hidden ${item.active ? '' : 'opacity-70'}`}>
                                 <div className="flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-[#f1ecf8] to-[#faf8f5]">
                                     {item.image_url ? (
                                         <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
@@ -181,7 +180,13 @@ export default function Catalog({ items, categories }: Props) {
                                                 </a>
                                             )}
                                             <Button variant="ghost" onClick={() => openEdit(item)} title="Editar"><Pencil className="size-4" /></Button>
-                                            <Button variant="ghost" onClick={() => deleteRecord(`/catalogo/${item.id}`, '¿Eliminar este producto del catálogo?')} title="Eliminar"><Trash2 className="size-4" /></Button>
+                                            <Button
+                                                variant="ghost"
+                                                onClick={() => router.patch(`/catalogo/${item.id}/estado`, {}, { preserveScroll: true })}
+                                                title={item.active ? 'Desactivar producto' : 'Activar producto'}
+                                            >
+                                                <Power className={`size-4 ${item.active ? 'text-[#9b4148]' : 'text-[#2f6b45]'}`} />
+                                            </Button>
                                         </div>
                                     </div>
                                 </div>

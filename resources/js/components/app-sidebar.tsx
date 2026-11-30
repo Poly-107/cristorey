@@ -10,6 +10,7 @@ import {
     Sparkles,
     Truck,
     Users,
+    Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -36,6 +37,7 @@ export function AppSidebar() {
         ...(can.catalogo ? [{ title: 'Urnas y Ataúdes', href: '/catalogo', icon: Archive }] : []),
         ...(can.reservas ? [{ title: 'Reservas', href: '/reservas', icon: ClipboardList }] : []),
         ...(can.boletas ? [{ title: 'Boletas y Cobros', href: '/boletas', icon: Receipt }] : []),
+        ...(can.finanzas ? [{ title: 'Finanzas', href: '/finanzas', icon: Wallet }] : []),
         ...(can.informes ? [{ title: 'Informes por Fecha', href: '/informes', icon: BarChart3 }] : []),
         ...(can.ausencias ? [{ title: 'Ausencias', href: '/ausencias', icon: Users }] : []),
         ...(can.calendario ? [{ title: 'Calendario', href: '/calendario', icon: CalendarDays }] : []),

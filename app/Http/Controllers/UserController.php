@@ -71,14 +71,19 @@ class UserController extends Controller
         return redirect()->route('usuarios.index')->with('success', 'Colaborador actualizado.');
     }
 
-    public function destroy(Request $request, User $user)
+    public function toggleActive(Request $request, User $user)
     {
         if ($user->id === $request->user()->id) {
-            return back()->with('error', 'No puede eliminar su propia cuenta.');
+            return back()->with('error', 'No puede desactivar su propia cuenta.');
         }
 
-        $user->delete();
+        $user->update(['is_active' => ! $user->is_active]);
 
-        return redirect()->route('usuarios.index')->with('success', 'Colaborador eliminado.');
+        return back()->with(
+            'success',
+            $user->is_active
+                ? 'Colaborador activado. Puede volver a iniciar sesión.'
+                : 'Colaborador desactivado. Su historial y registros se conservan.'
+        );
     }
 }

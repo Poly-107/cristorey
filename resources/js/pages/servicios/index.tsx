@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ClipboardList, Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import {
     Badge,
@@ -11,7 +11,6 @@ import {
     Modal,
     PageHeader,
     clp,
-    deleteRecord,
 } from '@/components/funeraria/ui';
 
 type Package = {
@@ -126,7 +125,7 @@ export default function Servicios({ packages, categories, quotesCount }: Props) 
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {packages.map((item) => (
-                            <Card key={item.id} padded={false} className="flex flex-col overflow-hidden">
+                            <Card key={item.id} padded={false} className={`flex flex-col overflow-hidden ${item.active ? '' : 'opacity-70'}`}>
                                 <div className="flex items-start justify-between gap-3 border-b border-[#e5dfd5] bg-[#faf8f5] p-5">
                                     <div>
                                         <p className="text-xs font-semibold tracking-wide text-[#7b68ae] uppercase">{item.code}</p>
@@ -148,10 +147,10 @@ export default function Servicios({ packages, categories, quotesCount }: Props) 
                                             <Button variant="ghost" title="Editar" onClick={() => openEdit(item)}><Pencil className="size-4" /></Button>
                                             <Button
                                                 variant="ghost"
-                                                title="Eliminar"
-                                                onClick={() => deleteRecord(`/servicios/${item.id}`, '¿Eliminar este servicio del catálogo?')}
+                                                title={item.active ? 'Desactivar servicio' : 'Activar servicio'}
+                                                onClick={() => router.patch(`/servicios/${item.id}/estado`, {}, { preserveScroll: true })}
                                             >
-                                                <Trash2 className="size-4" />
+                                                <Power className={`size-4 ${item.active ? 'text-[#9b4148]' : 'text-[#2f6b45]'}`} />
                                             </Button>
                                         </div>
                                     </div>

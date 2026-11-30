@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Pencil, Plus, Trash2, UserCheck, UserX } from 'lucide-react';
+import { Pencil, Plus, UserCheck, UserX } from 'lucide-react';
 import { useState } from 'react';
 import {
     Badge,
@@ -12,7 +12,6 @@ import {
     Td,
     Th,
     TableShell,
-    deleteRecord,
     dateES,
 } from '@/components/funeraria/ui';
 
@@ -110,17 +109,11 @@ export default function Users({ users, roles }: Props) {
                                                 variant="ghost"
                                                 title={user.is_active ? 'Desactivar' : 'Activar'}
                                                 onClick={() =>
-                                                    router.put(`/usuarios/${user.id}`, {
-                                                        name: user.name,
-                                                        email: user.email,
-                                                        role: user.role,
-                                                        is_active: !user.is_active,
-                                                    }, { preserveScroll: true })
+                                                    router.patch(`/usuarios/${user.id}/estado`, {}, { preserveScroll: true })
                                                 }
                                             >
                                                 {user.is_active ? <UserX className="size-4" /> : <UserCheck className="size-4" />}
                                             </Button>
-                                            <Button variant="ghost" onClick={() => deleteRecord(`/usuarios/${user.id}`)} title="Eliminar"><Trash2 className="size-4" /></Button>
                                         </div>
                                     </Td>
                                 </tr>

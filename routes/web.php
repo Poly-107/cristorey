@@ -4,6 +4,7 @@ use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\FleetController;
 use App\Http\Controllers\FuneralPackageController;
 use App\Http\Controllers\InvoiceController;
@@ -30,9 +31,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('servicios/cotizaciones/{quote}/contratar', [QuoteController::class, 'contratar'])->name('servicios.cotizaciones.contratar');
 
         Route::resource('servicios', FuneralPackageController::class)
-            ->except(['show', 'create', 'edit'])
+            ->except(['show', 'create', 'edit', 'destroy'])
             ->names('servicios')
             ->parameters(['servicios' => 'funeralPackage']);
+        Route::patch('servicios/{funeralPackage}/estado', [FuneralPackageController::class, 'toggleActive'])->name('servicios.toggle');
 
         Route::resource('expedientes', ServiceController::class)
             ->except(['show', 'create', 'edit'])
@@ -40,8 +42,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('expedientes/{service}/imprimir', [ServiceController::class, 'print'])->name('expedientes.print');
 
         Route::resource('catalogo', CatalogController::class)
-            ->except(['show', 'create', 'edit'])
+            ->except(['show', 'create', 'edit', 'destroy'])
             ->names('catalogo')->parameters(['catalogo' => 'catalogItem']);
+        Route::patch('catalogo/{catalogItem}/estado', [CatalogController::class, 'toggleActive'])->name('catalogo.toggle');
 
         Route::resource('reservas', ReservationController::class)
             ->except(['show', 'create', 'edit'])
@@ -62,8 +65,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('boletas/{invoice}/imprimir', [InvoiceController::class, 'print'])->name('boletas.print');
     });
 
-    // Informes y ausencias: gerencia y encargado
+    // Finanzas, informes y ausencias: gerencia y encargado
     Route::middleware('role:dueno,encargado')->group(function () {
+        Route::get('finanzas', [FinanceController::class, 'index'])->name('finanzas.index');
+        Route::get('finanzas/imprimir', [FinanceController::class, 'print'])->name('finanzas.print');
+        Route::get('finanzas/exportar/{format}', [FinanceController::class, 'export'])->name('finanzas.export');
+
         Route::get('informes', [ReportController::class, 'index'])->name('informes.index');
         Route::get('informes/imprimir', [ReportController::class, 'print'])->name('informes.print');
         Route::get('informes/exportar/{format}', [ReportController::class, 'export'])->name('informes.export');
@@ -89,8 +96,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Gestión de colaboradores: exclusivo de gerencia
     Route::middleware('role:dueno')->group(function () {
         Route::resource('usuarios', UserController::class)
-            ->except(['show', 'create', 'edit'])
+            ->except(['show', 'create', 'edit', 'destroy'])
             ->names('usuarios')->parameters(['usuarios' => 'user']);
+        Route::patch('usuarios/{user}/estado', [UserController::class, 'toggleActive'])->name('usuarios.toggle');
     });
 });
 

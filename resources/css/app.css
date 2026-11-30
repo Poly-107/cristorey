@@ -200,6 +200,21 @@
     box-shadow: 0 0 0 3px rgba(123, 104, 174, 0.12);
 }
 
+/* Marca "Cristo Rey": letras cursivas blancas con contorno oscuro para mantener legibilidad. */
+.brand-wordmark {
+    font-family:
+        'Segoe Script',
+        'Snell Roundhand',
+        'Brush Script MT',
+        'Lucida Handwriting',
+        cursive;
+    color: #ffffff;
+    -webkit-text-stroke: 0.75px #2d2542;
+    paint-order: stroke fill;
+    text-shadow: 0 2px 3px rgba(45, 37, 66, 0.35);
+    letter-spacing: 0.01em;
+}
+
 @media print {
     @page {
         margin: 16mm;

@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
-import { Pencil, Plus, Printer, Search, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Plus, Printer, Search, Shield, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
     Badge,
     Button,
@@ -18,6 +19,18 @@ import {
     toneForStatus,
 } from '@/components/funeraria/ui';
 
+type IntegrityState = 'protegido' | 'alterado' | 'sin_sello';
+
+type Integrity = {
+    algorithm: string;
+    state: IntegrityState;
+    hash: string;
+    stored_hash: string | null;
+    short_hash: string;
+    sealed_at: string | null;
+    fields: string[];
+};
+
 type Service = {
     id: number;
     code: string;
@@ -34,6 +47,7 @@ type Service = {
     status: string;
     notes: string | null;
     product: { id: number; name: string } | null;
+    integrity: Integrity;
 };
 
 type Props = {
@@ -68,12 +82,37 @@ const emptyForm = (statuses: string[], rooms: string[]): FormState => ({
     send_email: false,
 });
 
+function IntegrityBadge({ state }: { state: IntegrityState }) {
+    const meta = {
+        protegido: { label: 'Protegido', tone: 'green', Icon: ShieldCheck },
+        alterado: { label: 'Alterado', tone: 'red', Icon: ShieldAlert },
+        sin_sello: { label: 'Sin sello', tone: 'gray', Icon: Shield },
+    }[state];
+
+    return (
+        <Badge tone={meta.tone}>
+            <meta.Icon className="mr-1 size-3" />
+            {meta.label}
+        </Badge>
+    );
+}
+
 export default function Services({ services, products, statuses, rooms, filters }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Service | null>(null);
+    const [integrityService, setIntegrityService] = useState<Service | null>(null);
     const [form, setForm] = useState<FormState>(emptyForm(statuses, rooms));
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
+
+    const copyHash = async (hash: string) => {
+        try {
+            await navigator.clipboard.writeText(hash);
+            toast.success('Hash SHA-256 copiado al portapapeles.');
+        } catch {
+            toast.error('No se pudo copiar el hash.');
+        }
+    };
 
     const openCreate = () => {
         setEditing(null);
@@ -165,6 +204,7 @@ export default function Services({ services, products, statuses, rooms, filters 
                                     <Th>Origen</Th>
                                     <Th>Sala</Th>
                                     <Th>Estado</Th>
+                                    <Th>Integridad</Th>
                                     <Th>Acciones</Th>
                                 </tr>
                             </thead>
@@ -181,6 +221,29 @@ export default function Services({ services, products, statuses, rooms, filters 
                                         </Td>
                                         <Td className="text-[#7a7285]">{service.viewing_room ?? '—'}</Td>
                                         <Td><Badge tone={toneForStatus(service.status)}>{service.status}</Badge></Td>
+                                        <Td>
+                                            <div className="flex items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIntegrityService(service)}
+                                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 hover:bg-[#f1ecf8]"
+                                                    title="Ver detalle de integridad"
+                                                >
+                                                    <IntegrityBadge state={service.integrity.state} />
+                                                    <code className="font-mono text-[11px] text-[#7a7285]">
+                                                        {service.integrity.short_hash}…
+                                                    </code>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => copyHash(service.integrity.hash)}
+                                                    className="cursor-pointer rounded-md p-1 text-[#8b8495] hover:bg-[#f1ecf8] hover:text-[#5a4a86]"
+                                                    title="Copiar hash completo"
+                                                >
+                                                    <Copy className="size-3.5" />
+                                                </button>
+                                            </div>
+                                        </Td>
                                         <Td>
                                             <div className="flex gap-1">
                                                 <Button variant="ghost" title="Ver orden imprimible" onClick={() => window.open(`/expedientes/${service.id}/imprimir`, '_blank')}><Printer className="size-4" /></Button>
@@ -245,6 +308,67 @@ export default function Services({ services, products, statuses, rooms, filters 
                         <Button type="submit">{editing ? 'Guardar cambios' : 'Crear expediente'}</Button>
                     </div>
                 </form>
+            </Modal>
+
+            <Modal
+                open={Boolean(integrityService)}
+                onClose={() => setIntegrityService(null)}
+                title={integrityService ? `Integridad del expediente ${integrityService.code}` : 'Integridad del expediente'}
+                wide
+            >
+                {integrityService && (
+                    <div className="space-y-5">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <IntegrityBadge state={integrityService.integrity.state} />
+                            <span className="text-xs text-[#8b8495]">Algoritmo {integrityService.integrity.algorithm}</span>
+                            {integrityService.integrity.sealed_at && (
+                                <span className="text-xs text-[#8b8495]">
+                                    Último sellado: {dateES(integrityService.integrity.sealed_at)}
+                                </span>
+                            )}
+                        </div>
+
+                        <div>
+                            <p className="mb-1.5 text-xs font-medium text-[#5f576e]">Huella SHA-256 completa</p>
+                            <div className="flex items-start gap-2 rounded-lg border border-[#e5dfd5] bg-[#faf8f5] p-3">
+                                <code className="min-w-0 flex-1 break-all font-mono text-xs leading-relaxed text-[#2d2542]">
+                                    {integrityService.integrity.hash}
+                                </code>
+                                <Button
+                                    variant="ghost"
+                                    title="Copiar hash completo"
+                                    onClick={() => copyHash(integrityService.integrity.hash)}
+                                >
+                                    <Copy className="size-4" />
+                                </Button>
+                            </div>
+                        </div>
+
+                        {integrityService.integrity.state === 'alterado' && integrityService.integrity.stored_hash && (
+                            <div className="rounded-lg border border-[#f0cccc] bg-[#fbeaea] p-4 text-sm text-[#9b4148]">
+                                <p className="font-semibold">La huella almacenada no coincide con los datos actuales.</p>
+                                <p className="mt-2 text-xs">Sello original:</p>
+                                <code className="mt-1 block break-all font-mono text-[11px]">
+                                    {integrityService.integrity.stored_hash}
+                                </code>
+                            </div>
+                        )}
+
+                        <div className="rounded-lg border border-[#ddd3ef] bg-[#fcfbfe] p-4 text-sm text-[#5f576e]">
+                            <p className="font-semibold text-[#5a4a86]">¿Cómo protege este sello al expediente?</p>
+                            <p className="mt-2 leading-relaxed">
+                                El sistema calcula una huella SHA-256 con los datos clave del expediente. Si un registro
+                                se modifica fuera del sistema, la huella deja de coincidir y el expediente se marca como{' '}
+                                <strong>Alterado</strong>. Los cambios realizados desde el sistema renuevan el sello
+                                automáticamente.
+                            </p>
+                            <p className="mt-2 text-xs leading-relaxed text-[#8b8495]">
+                                El hash no cifra el contenido: verifica su integridad. Campos incluidos:{' '}
+                                {integrityService.integrity.fields.join(', ')}.
+                            </p>
+                        </div>
+                    </div>
+                )}
             </Modal>
         </>
     );

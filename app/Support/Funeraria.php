@@ -83,7 +83,7 @@ final class Funeraria
 
         return match ($role) {
             'dueno' => array_map(fn () => true, $basic),
-            'encargado' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'informes' => true, 'ausencias' => true, 'calendario' => true, 'flota' => true],
+            'encargado' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'finanzas' => true, 'informes' => true, 'ausencias' => true, 'calendario' => true, 'flota' => true],
             'mostrador' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'boletas' => true, 'calendario' => true],
             'chofer' => [...$basic, 'flota' => true],
             default => $basic,

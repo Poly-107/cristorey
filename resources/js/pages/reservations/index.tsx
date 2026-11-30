@@ -125,7 +125,7 @@ export default function Reservations({ reservations, products, statuses }: Props
                 </div>
 
                 <div className="mb-5 rounded-lg border border-[#d8e8d5] bg-[#f4fbf2] p-3 text-sm text-[#2f6b45]">
-                    <strong>Orden del flujo:</strong> 1) cree la reserva, 2) registre abonos, 3) al saldar pasa a «Pagado Total» y 4) use el botón verde <strong>Emitir boleta</strong>. La etiqueta «Anulada» pertenece solo a boletas anuladas, no a reservas nuevas.
+                    <strong>Orden del flujo:</strong> 1) cree la reserva, 2) registre abonos, 3) al saldar pasa a «Pagado Total» y 4) use el botón verde <strong>Imprimir boleta</strong>. La etiqueta «Anulada» pertenece solo a boletas anuladas, no a reservas nuevas.
                 </div>
 
                 <Card padded={false}>
@@ -162,10 +162,10 @@ export default function Reservations({ reservations, products, statuses }: Props
                                             <div className="flex gap-1">
                                                 <Link
                                                     href={`/boletas?reservation_id=${item.id}`}
-                                                    title="Emitir boleta desde esta reserva"
+                                                    title="Imprimir boleta desde esta reserva"
                                                     className="inline-flex items-center gap-1 rounded-lg border-2 border-green-800 bg-gradient-to-r from-green-400 to-green-600 px-3 py-1.5 text-xs font-semibold text-black shadow-sm transition hover:from-green-500 hover:to-green-700"
                                                 >
-                                                    <CircleDollarSign className="size-4" /> Emitir boleta
+                                                    <CircleDollarSign className="size-4" /> Imprimir boleta
                                                 </Link>
                                                 <Button
                                                     variant="light"

@@ -77,6 +77,10 @@ class ServiceController extends Controller
 
     public function destroy(Service $service)
     {
+        if ($service->invoices()->exists()) {
+            return back()->with('error', 'No se puede eliminar el expediente porque tiene boletas asociadas. Anule la boleta o conserve el historial.');
+        }
+
         $service->delete();
 
         return redirect()->route('expedientes.index')->with('success', 'Expediente eliminado.');
