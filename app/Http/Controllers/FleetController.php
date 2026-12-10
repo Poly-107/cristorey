@@ -35,6 +35,7 @@ class FleetController extends Controller
             'date' => $date,
             'statuses' => Funeraria::TRIP_STATUSES,
             'isDriver' => $isDriver,
+            'baseOrigin' => config('funeraria.base_address'),
         ]);
     }
 
@@ -62,13 +63,29 @@ class FleetController extends Controller
             'vehicle_id' => 'required|exists:vehicles,id',
             'driver_id' => 'nullable|exists:users,id',
             'service_id' => 'nullable|exists:services,id',
+            'origin' => 'nullable|string|max:255',
             'destination' => 'required|string|max:255',
+            'waypoints' => 'nullable|array|max:8',
+            'waypoints.*' => 'nullable|string|max:255',
             'trip_date' => 'required|date',
             'start_time' => 'nullable|date_format:H:i',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:1000',
+            'contact_name' => 'nullable|string|max:255',
+            'contact_phone' => 'nullable|string|max:30',
         ]);
 
-        Trip::create([...$data, 'status' => 'Programado']);
+        $waypoints = collect($data['waypoints'] ?? [])
+            ->map(fn ($v) => trim((string) $v))
+            ->filter()
+            ->values()
+            ->all();
+
+        Trip::create([
+            ...$data,
+            'origin' => $data['origin'] ?: config('funeraria.base_address'),
+            'waypoints' => $waypoints ?: null,
+            'status' => 'Programado',
+        ]);
 
         return back()->with('success', 'Recorrido programado.');
     }

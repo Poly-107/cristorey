@@ -36,6 +36,24 @@ final class Funeraria
         'Traslados y cremación',
     ];
 
+    public const DONATION_STATUSES = ['Comprometido', 'Entregado', 'Pendiente'];
+
+    public const DONATION_BENEFICIARY_TYPES = [
+        'Equipo deportivo',
+        'Club / organización',
+        'Institución comunitaria',
+        'Persona / familia',
+        'Otro',
+    ];
+
+    public const DONATION_CONTRIBUTION_TYPES = [
+        'Auspicio',
+        'Donativo en dinero',
+        'Aporte en especie',
+        'Apoyo logístico',
+        'Otro aporte',
+    ];
+
     public const REPORT_TYPES = [
         'servicios' => 'Expedientes',
         'reservas' => 'Reservas',
@@ -79,11 +97,12 @@ final class Funeraria
             'flota' => false,
             'usuarios' => false,
             'finanzas' => false,
+            'donaciones' => false,
         ];
 
         return match ($role) {
             'dueno' => array_map(fn () => true, $basic),
-            'encargado' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'finanzas' => true, 'informes' => true, 'ausencias' => true, 'calendario' => true, 'flota' => true],
+            'encargado' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'finanzas' => true, 'informes' => true, 'ausencias' => true, 'calendario' => true, 'flota' => true, 'donaciones' => true],
             'mostrador' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'boletas' => true, 'calendario' => true],
             'chofer' => [...$basic, 'flota' => true],
             default => $basic,

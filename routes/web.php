@@ -4,6 +4,7 @@ use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DonationController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\FleetController;
 use App\Http\Controllers\FuneralPackageController;
@@ -65,7 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('boletas/{invoice}/imprimir', [InvoiceController::class, 'print'])->name('boletas.print');
     });
 
-    // Finanzas, informes y ausencias: gerencia y encargado
+    // Finanzas, informes, ausencias y donativos: gerencia y encargado
     Route::middleware('role:dueno,encargado')->group(function () {
         Route::get('finanzas', [FinanceController::class, 'index'])->name('finanzas.index');
         Route::get('finanzas/imprimir', [FinanceController::class, 'print'])->name('finanzas.print');
@@ -78,6 +79,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('ausencias', AbsenceController::class)
             ->except(['show', 'create', 'edit'])
             ->names('ausencias')->parameters(['ausencias' => 'absence']);
+
+        Route::resource('donaciones', DonationController::class)
+            ->except(['show', 'create', 'edit', 'destroy'])
+            ->names('donaciones')->parameters(['donaciones' => 'donation']);
+        Route::patch('donaciones/{donation}/estado', [DonationController::class, 'toggleActive'])->name('donaciones.toggle');
     });
 
     // Flota: lectura y cambio de estado para todos los roles de flota; gestión solo para gerencia/encargado

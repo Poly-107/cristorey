@@ -1,6 +1,6 @@
-import { Head, router, usePage } from '@inertiajs/react';
-import { CarFront, CirclePlay, Flag, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+﻿import { Head, router, usePage } from '@inertiajs/react';
+import { CarFront, CirclePlay, ExternalLink, Flag, MapPinned, Navigation, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import {
     Badge,
     Button,
@@ -11,28 +11,33 @@ import {
     Modal,
     PageHeader,
     StatCard,
+    TableShell,
     Td,
     Th,
-    TableShell,
     dateES,
     deleteRecord,
     toneForStatus,
 } from '@/components/funeraria/ui';
+import { RouteMapPanel, googleMapsDirectionsUrl } from '@/components/funeraria/route-map';
 
 type Vehicle = { id: number; name: string; plate: string; type: string; capacity: number; status: string };
 type Trip = {
     id: number;
     vehicle_id: number;
     driver_id: number | null;
+    origin: string | null;
     destination: string;
+    waypoints: string[] | null;
     trip_date: string;
     start_time: string | null;
     end_time: string | null;
     status: string;
     notes: string | null;
+    contact_name: string | null;
+    contact_phone: string | null;
     vehicle: Vehicle;
     driver: { id: number; name: string } | null;
-    service: { id: number; code: string } | null;
+    service: { id: number; code: string; deceased_name: string } | null;
 };
 
 type Props = {
@@ -43,23 +48,31 @@ type Props = {
     date: string;
     statuses: string[];
     isDriver: boolean;
+    baseOrigin: string;
 };
 
-export default function Fleet({ vehicles, trips, drivers, services, date, isDriver }: Props) {
+export default function Fleet({ vehicles, trips, drivers, services, date, isDriver, baseOrigin }: Props) {
     const { auth } = usePage().props;
     const [vehicleOpen, setVehicleOpen] = useState(false);
     const [tripOpen, setTripOpen] = useState(false);
+    const [selectedTripId, setSelectedTripId] = useState<number | null>(trips[0]?.id ?? null);
     const [vehicleForm, setVehicleForm] = useState({ name: '', plate: '', type: 'Carroza', capacity: '4' });
     const [tripForm, setTripForm] = useState({
         vehicle_id: vehicles[0] ? String(vehicles[0].id) : '',
         driver_id: drivers[0] ? String(drivers[0].id) : '',
         service_id: '',
+        origin: baseOrigin,
         destination: '',
+        waypoint1: '',
+        waypoint2: '',
         trip_date: date,
         start_time: '',
+        contact_name: '',
+        contact_phone: '',
         notes: '',
     });
 
+    const selectedTrip = useMemo(() => trips.find((t) => t.id === selectedTripId) ?? trips[0] ?? null, [trips, selectedTripId]);
     const inProgress = trips.filter((trip) => trip.status === 'En curso').length;
 
     const saveVehicle = () => {
@@ -68,11 +81,24 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
 
     const saveTrip = () => {
         router.post('/flota/recorridos', {
-            ...tripForm,
+            vehicle_id: tripForm.vehicle_id,
             driver_id: tripForm.driver_id || null,
             service_id: tripForm.service_id || null,
+            origin: tripForm.origin || null,
+            destination: tripForm.destination,
+            waypoints: [tripForm.waypoint1, tripForm.waypoint2].filter((v) => v.trim()),
+            trip_date: tripForm.trip_date,
             start_time: tripForm.start_time || null,
-        }, { preserveScroll: true, onSuccess: () => setTripOpen(false) });
+            contact_name: tripForm.contact_name || null,
+            contact_phone: tripForm.contact_phone || null,
+            notes: tripForm.notes || null,
+        }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setTripOpen(false);
+                setTripForm((f) => ({ ...f, destination: '', waypoint1: '', waypoint2: '', notes: '', contact_name: '', contact_phone: '', service_id: '' }));
+            },
+        });
     };
 
     return (
@@ -82,8 +108,8 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                 <PageHeader
                     title="Hoja de Ruta de Flota"
                     subtitle={isDriver
-                        ? 'Sus recorridos asignados: inicie y finalice cada traslado.'
-                        : 'Inicie y finalice recorridos de carrozas y vehículos; coordine los traslados del día.'}
+                        ? 'Sus recorridos asignados: revise la ruta en Google Maps e inicie/finalice cada traslado.'
+                        : 'Planifique traslados, visualice rutas en mapa y abra el seguimiento en Google Maps para el equipo.'}
                     actions={
                         <>
                             <input
@@ -108,10 +134,18 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                     <StatCard label="Recorridos en curso" value={inProgress} tone="amber" icon={<CirclePlay className="size-5" />} />
                 </div>
 
-                <div className="grid gap-5 lg:grid-cols-3">
-                    <Card className="lg:col-span-1">
+                <div className="grid gap-5 xl:grid-cols-5">
+                    <Card className="xl:col-span-3">
+                        <CardTitle subtitle={selectedTrip ? `Ruta seleccionada: ${selectedTrip.origin || baseOrigin} → ${selectedTrip.destination}` : 'Visualización de ruta y seguimiento'}>
+                            Mapa y seguimiento de ruta
+                        </CardTitle>
+                        <RouteMapPanel trip={selectedTrip} baseOrigin={baseOrigin} />
+                    </Card>
+
+                    <Card className="xl:col-span-2">
                         <CardTitle subtitle="Estado actual de carrozas y vehículos">Flota disponible</CardTitle>
                         <div className="space-y-3">
+                            {vehicles.length === 0 && <EmptyState message="No hay vehículos registrados." />}
                             {vehicles.map((vehicle) => (
                                 <div key={vehicle.id} className="flex items-center justify-between rounded-lg border border-[#e5dfd5] p-3">
                                     <div>
@@ -123,39 +157,58 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                             ))}
                         </div>
                     </Card>
+                </div>
 
-                    <Card padded={false} className="lg:col-span-2">
-                        <div className="px-5 pt-5"><CardTitle subtitle={`Recorridos programados para ${dateES(date)}`}>Detalle de recorridos</CardTitle></div>
-                        {trips.length === 0 ? (
-                            <div className="p-5"><EmptyState message="No hay recorridos para la fecha seleccionada." /></div>
-                        ) : (
-                            <TableShell>
-                                <thead>
-                                    <tr>
-                                        <Th>Vehículo</Th>
-                                        <Th>Chofer</Th>
-                                        <Th>Destino</Th>
-                                        <Th>Horas</Th>
-                                        <Th>Estado</Th>
-                                        <Th>Acciones</Th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {trips.map((trip) => (
-                                        <tr key={trip.id}>
-                                            <Td className="font-medium">{trip.vehicle.name}</Td>
-                                            <Td className="text-[#7a7285]">{trip.driver?.name ?? 'Sin asignar'}</Td>
-                                            <Td>{trip.destination}<p className="text-xs text-[#8b8495]">{trip.service?.code ?? 'Sin expediente'}</p></Td>
+                <Card padded={false} className="mt-5">
+                    <div className="px-5 pt-5">
+                        <CardTitle subtitle={`Recorridos programados para ${dateES(date)}. Selecciona uno para ver su mapa.`}>Detalle de recorridos</CardTitle>
+                    </div>
+                    {trips.length === 0 ? (
+                        <div className="p-5"><EmptyState message="No hay recorridos para la fecha seleccionada." /></div>
+                    ) : (
+                        <TableShell>
+                            <thead>
+                                <tr>
+                                    <Th>Vehículo / Chofer</Th>
+                                    <Th>Ruta</Th>
+                                    <Th>Horas</Th>
+                                    <Th>Estado</Th>
+                                    <Th>Acciones</Th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {trips.map((trip) => {
+                                    const selected = selectedTrip?.id === trip.id;
+                                    const canOperate = !isDriver || trip.driver_id === auth.user.id;
+                                    return (
+                                        <tr key={trip.id} className={selected ? 'bg-[#f7f3fb]' : ''}>
+                                            <Td className="font-medium">
+                                                <button type="button" className="text-left" onClick={() => setSelectedTripId(trip.id)}>
+                                                    <div>{trip.vehicle.name}</div>
+                                                    <div className="text-xs font-normal text-[#8b8495]">{trip.driver?.name ?? 'Sin asignar'}{trip.service ? ` · ${trip.service.code}` : ''}</div>
+                                                </button>
+                                            </Td>
+                                            <Td>
+                                                <div className="max-w-[340px]">
+                                                    <p className="text-xs text-[#8b8495]">{trip.origin || baseOrigin}</p>
+                                                    <p className="font-medium text-[#2d2542]">→ {trip.destination}</p>
+                                                    {(trip.waypoints ?? []).length > 0 && <p className="text-xs text-[#8b8495]">Paradas: {(trip.waypoints ?? []).join(' · ')}</p>}
+                                                </div>
+                                            </Td>
                                             <Td className="text-[#7a7285]">{trip.start_time ?? '—'} / {trip.end_time ?? '—'}</Td>
                                             <Td><Badge tone={toneForStatus(trip.status)}>{trip.status}</Badge></Td>
                                             <Td>
-                                                <div className="flex gap-1">
-                                                    {(!isDriver || trip.driver_id === auth.user.id) && trip.status !== 'En curso' && trip.status !== 'Finalizado' && (
+                                                <div className="flex flex-wrap gap-1">
+                                                    <Button variant="ghost" title="Ver ruta en mapa" onClick={() => setSelectedTripId(trip.id)}><MapPinned className="size-4" /></Button>
+                                                    <a className="inline-flex items-center justify-center rounded-lg border border-transparent px-2 py-2 text-[#6f6878] hover:bg-[#f1ecf8]" title="Abrir en Google Maps" href={googleMapsDirectionsUrl(trip, baseOrigin)} target="_blank" rel="noreferrer">
+                                                        <ExternalLink className="size-4" />
+                                                    </a>
+                                                    {canOperate && trip.status !== 'En curso' && trip.status !== 'Finalizado' && (
                                                         <Button variant="light" title="Iniciar recorrido" onClick={() => router.post(`/flota/recorridos/${trip.id}/iniciar`, {}, { preserveScroll: true })}>
                                                             <CirclePlay className="size-4" /> Iniciar
                                                         </Button>
                                                     )}
-                                                    {(!isDriver || trip.driver_id === auth.user.id) && trip.status === 'En curso' && (
+                                                    {canOperate && trip.status === 'En curso' && (
                                                         <Button title="Finalizar recorrido" onClick={() => router.post(`/flota/recorridos/${trip.id}/finalizar`, {}, { preserveScroll: true })}>
                                                             <Flag className="size-4" /> Finalizar
                                                         </Button>
@@ -166,12 +219,20 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                                                 </div>
                                             </Td>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </TableShell>
-                        )}
-                    </Card>
-                </div>
+                                    );
+                                })}
+                            </tbody>
+                        </TableShell>
+                    )}
+                </Card>
+
+                {selectedTrip && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#7a7285]">
+                        <Navigation className="size-3.5" />
+                        <span>Ruta seleccionada: <strong className="text-[#2d2542]">{selectedTrip.origin || baseOrigin} → {selectedTrip.destination}</strong></span>
+                        <a className="font-medium text-[#5a4a86] underline" href={googleMapsDirectionsUrl(selectedTrip, baseOrigin)} target="_blank" rel="noreferrer">Abrir seguimiento en Google Maps</a>
+                    </div>
+                )}
             </div>
 
             <Modal open={vehicleOpen} onClose={() => setVehicleOpen(false)} title="Agregar vehículo a la flota">
@@ -194,6 +255,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Vehículo">
                             <select className="funeraria-input" value={tripForm.vehicle_id} onChange={(e) => setTripForm({ ...tripForm, vehicle_id: e.target.value })} required>
+                                <option value="">Seleccione vehículo</option>
                                 {vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.plate}</option>)}
                             </select>
                         </Field>
@@ -209,10 +271,33 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                                 {services.map((service) => <option key={service.id} value={service.id}>{service.code} · {service.deceased_name}</option>)}
                             </select>
                         </Field>
-                        <Field label="Destino"><input className="funeraria-input" value={tripForm.destination} onChange={(e) => setTripForm({ ...tripForm, destination: e.target.value })} required /></Field>
-                        <Field label="Fecha"><input type="date" className="funeraria-input" value={tripForm.trip_date} onChange={(e) => setTripForm({ ...tripForm, trip_date: e.target.value })} required /></Field>
-                        <Field label="Hora de inicio"><input type="time" className="funeraria-input" value={tripForm.start_time} onChange={(e) => setTripForm({ ...tripForm, start_time: e.target.value })} /></Field>
-                        <Field label="Notas (opcional)" className="sm:col-span-2"><textarea rows={2} className="funeraria-input" value={tripForm.notes} onChange={(e) => setTripForm({ ...tripForm, notes: e.target.value })} /></Field>
+                        <Field label="Fecha">
+                            <input type="date" className="funeraria-input" value={tripForm.trip_date} onChange={(e) => setTripForm({ ...tripForm, trip_date: e.target.value })} required />
+                        </Field>
+                        <Field label="Origen (punto de salida)">
+                            <input className="funeraria-input" value={tripForm.origin} onChange={(e) => setTripForm({ ...tripForm, origin: e.target.value })} placeholder="Funeraria, domicilio, hospital..." />
+                        </Field>
+                        <Field label="Destino">
+                            <input className="funeraria-input" value={tripForm.destination} onChange={(e) => setTripForm({ ...tripForm, destination: e.target.value })} placeholder="Cementerio, iglesia, domicilio..." required />
+                        </Field>
+                        <Field label="Parada intermedia 1 (opcional)">
+                            <input className="funeraria-input" value={tripForm.waypoint1} onChange={(e) => setTripForm({ ...tripForm, waypoint1: e.target.value })} placeholder="Iglesia / velatorio / domicilio" />
+                        </Field>
+                        <Field label="Parada intermedia 2 (opcional)">
+                            <input className="funeraria-input" value={tripForm.waypoint2} onChange={(e) => setTripForm({ ...tripForm, waypoint2: e.target.value })} placeholder="Otra parada" />
+                        </Field>
+                        <Field label="Hora de inicio">
+                            <input type="time" className="funeraria-input" value={tripForm.start_time} onChange={(e) => setTripForm({ ...tripForm, start_time: e.target.value })} />
+                        </Field>
+                        <Field label="Contacto / responsable">
+                            <input className="funeraria-input" value={tripForm.contact_name} onChange={(e) => setTripForm({ ...tripForm, contact_name: e.target.value })} placeholder="Nombre de contacto" />
+                        </Field>
+                        <Field label="Teléfono contacto">
+                            <input className="funeraria-input" value={tripForm.contact_phone} onChange={(e) => setTripForm({ ...tripForm, contact_phone: e.target.value })} placeholder="+56 9 ..." />
+                        </Field>
+                        <Field label="Notas (opcional)" className="sm:col-span-2">
+                            <textarea rows={2} className="funeraria-input" value={tripForm.notes} onChange={(e) => setTripForm({ ...tripForm, notes: e.target.value })} placeholder="Indicaciones de ruta, acceso, horario de ceremonia, etc." />
+                        </Field>
                     </div>
                     <div className="flex justify-end gap-2 border-t border-[#e5dfd5] pt-4">
                         <Button variant="light" onClick={() => setTripOpen(false)}>Cancelar</Button>

@@ -1,10 +1,11 @@
-import { Link, usePage } from '@inertiajs/react';
+﻿import { Link, usePage } from '@inertiajs/react';
 import {
     Archive,
     BarChart3,
     CalendarDays,
     ClipboardList,
     FileText,
+    HeartHandshake,
     LayoutDashboard,
     Receipt,
     Sparkles,
@@ -39,6 +40,7 @@ export function AppSidebar() {
         ...(can.boletas ? [{ title: 'Boletas y Cobros', href: '/boletas', icon: Receipt }] : []),
         ...(can.finanzas ? [{ title: 'Finanzas', href: '/finanzas', icon: Wallet }] : []),
         ...(can.informes ? [{ title: 'Informes por Fecha', href: '/informes', icon: BarChart3 }] : []),
+        ...(can.donaciones ? [{ title: 'Donativos / Auspicios', href: '/donaciones', icon: HeartHandshake }] : []),
         ...(can.ausencias ? [{ title: 'Ausencias', href: '/ausencias', icon: Users }] : []),
         ...(can.calendario ? [{ title: 'Calendario', href: '/calendario', icon: CalendarDays }] : []),
         ...(can.flota ? [{ title: 'Hoja de Ruta', href: '/flota', icon: Truck }] : []),

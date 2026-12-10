@@ -8,13 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Trip extends Model
 {
     protected $fillable = [
-        'vehicle_id', 'driver_id', 'service_id', 'destination', 'trip_date',
-        'start_time', 'end_time', 'status', 'notes',
+        'vehicle_id', 'driver_id', 'service_id', 'origin', 'destination', 'waypoints',
+        'trip_date', 'start_time', 'end_time', 'status', 'notes', 'contact_name', 'contact_phone',
+        'origin_lat', 'origin_lng', 'destination_lat', 'destination_lng',
     ];
 
     protected function casts(): array
     {
-        return ['trip_date' => 'date'];
+        return [
+            'trip_date' => 'date',
+            'waypoints' => 'array',
+            'origin_lat' => 'float',
+            'origin_lng' => 'float',
+            'destination_lat' => 'float',
+            'destination_lng' => 'float',
+        ];
     }
 
     public function vehicle(): BelongsTo
