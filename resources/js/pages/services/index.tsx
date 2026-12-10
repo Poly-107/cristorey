@@ -145,7 +145,7 @@ export default function Services({ services, products, statuses, rooms, filters 
             send_email: form.send_email,
         };
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
-        if (editing) router.put(`/expedientes/${editing.id}`, data, options);
+        if (editing) router.put(`/expedientes/${editing.uuid}`, data, options);
         else router.post('/expedientes', data, options);
     };
 
@@ -163,8 +163,8 @@ export default function Services({ services, products, statuses, rooms, filters 
                     actions={<Button onClick={openCreate}><Plus className="size-4" /> Nuevo expediente</Button>}
                 />
 
-                <div className="mb-5 rounded-lg border border-[#e5dfd5] bg-[#faf8f5] p-3 text-sm text-[#6f6878]">
-                    Para facturar, emita la boleta desde este expediente o desde la reserva correspondiente. El orden es reserva â†’ abonos â†’ pago total â†’ emisiÃ³n de boleta.
+                                <div className="mb-5 rounded-lg border border-[#e5dfd5] bg-[#faf8f5] p-3 text-sm text-[#6f6878]">
+                    Para facturar, emita la boleta desde este expediente o desde la reserva correspondiente. El orden es reserva → abonos → pago total → emisión de boleta.
                 </div>
 
                 <Card className="mb-5">
@@ -193,7 +193,7 @@ export default function Services({ services, products, statuses, rooms, filters 
 
                 <Card padded={false}>
                     {services.length === 0 ? (
-                        <div className="p-5"><EmptyState message="No hay expedientes que coincidan con la bÃºsqueda." /></div>
+                        <div className="p-5"><EmptyState message="No hay expedientes que coincidan con la búsqueda." /></div>
                     ) : (
                         <TableShell>
                             <thead>
@@ -212,7 +212,7 @@ export default function Services({ services, products, statuses, rooms, filters 
                             </thead>
                             <tbody>
                                 {services.map((service) => (
-                                    <tr key={service.id}>
+                                    <tr key={service.uuid}>
                                         <Td className="font-medium text-[#5a4a86]">{service.code}</Td>
                                         <Td>{dateES(service.service_date)}</Td>
                                         <Td className="font-medium">{service.deceased_name}</Td>
@@ -248,9 +248,9 @@ export default function Services({ services, products, statuses, rooms, filters 
                                         </Td>
                                         <Td>
                                             <div className="flex gap-1">
-                                                <Button variant="ghost" title="Ver orden imprimible" onClick={() => window.open(`/expedientes/${service.id}/imprimir`, '_blank')}><Printer className="size-4" /></Button>
+                                                <Button variant="ghost" title="Ver orden imprimible" onClick={() => window.open(service.print_url ?? `/expedientes/${service.uuid}/imprimir`, '_blank')}><Printer className="size-4" /></Button>
                                                 <Button variant="ghost" title="Editar" onClick={() => openEdit(service)}><Pencil className="size-4" /></Button>
-                                                <Button variant="ghost" title="Eliminar" onClick={() => deleteRecord(`/expedientes/${service.id}`, 'Â¿Eliminar este expediente?')}><Trash2 className="size-4" /></Button>
+                                                <Button variant="ghost" title="Eliminar" onClick={() => deleteRecord(`/expedientes/${service.uuid}`, '¿Eliminar este expediente?')}><Trash2 className="size-4" /></Button>
                                             </div>
                                         </Td>
                                     </tr>
@@ -284,7 +284,7 @@ export default function Services({ services, products, statuses, rooms, filters 
                         <Field label="Producto asignado">
                             <select className="funeraria-input" value={form.product_id} onChange={(e) => setForm({ ...form, product_id: e.target.value })}>
                                 <option value="">Sin producto asignado</option>
-                                {products.map((product) => <option key={product.id} value={product.id}>{product.name} Â· stock {product.stock}</option>)}
+                                {products.map((product) => <option key={product.id} value={product.id}>{product.name} · stock {product.stock}</option>)}
                             </select>
                         </Field>
                         <Field label="Sala velatoria">
@@ -325,7 +325,7 @@ export default function Services({ services, products, statuses, rooms, filters 
                             <span className="text-xs text-[#8b8495]">Algoritmo {integrityService.integrity.algorithm}</span>
                             {integrityService.integrity.sealed_at && (
                                 <span className="text-xs text-[#8b8495]">
-                                    Ãšltimo sellado: {dateES(integrityService.integrity.sealed_at)}
+                                    Último sellado: {dateES(integrityService.integrity.sealed_at)}
                                 </span>
                             )}
                         </div>
@@ -357,12 +357,12 @@ export default function Services({ services, products, statuses, rooms, filters 
                         )}
 
                         <div className="rounded-lg border border-[#ddd3ef] bg-[#fcfbfe] p-4 text-sm text-[#5f576e]">
-                            <p className="font-semibold text-[#5a4a86]">Â¿CÃ³mo protege este sello al expediente?</p>
+                            <p className="font-semibold text-[#5a4a86]">¿Cómo protege este sello al expediente?</p>
                             <p className="mt-2 leading-relaxed">
                                 El sistema calcula una huella SHA-256 con los datos clave del expediente. Si un registro
                                 se modifica fuera del sistema, la huella deja de coincidir y el expediente se marca como{' '}
                                 <strong>Alterado</strong>. Los cambios realizados desde el sistema renuevan el sello
-                                automÃ¡ticamente.
+                                automáticamente.
                             </p>
                             <p className="mt-2 text-xs leading-relaxed text-[#8b8495]">
                                 El hash no cifra el contenido: verifica su integridad. Campos incluidos:{' '}
@@ -375,4 +375,6 @@ export default function Services({ services, products, statuses, rooms, filters 
         </>
     );
 }
+
+
 

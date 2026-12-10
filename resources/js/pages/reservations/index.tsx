@@ -97,13 +97,13 @@ export default function Reservations({ reservations, products, statuses }: Props
             ...(editing ? {} : { paid_amount: form.paid_amount }),
         };
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
-        if (editing) router.put(`/reservas/${editing.id}`, data, options);
+        if (editing) router.put(`/reservas/${editing.uuid}`, data, options);
         else router.post('/reservas', data, options);
     };
 
     const submitPayment = () => {
         if (!paymentFor) return;
-        router.post(`/reservas/${paymentFor.id}/abonos`, payment, {
+        router.post(`/reservas/${paymentFor.uuid}/abonos`, payment, {
             preserveScroll: true,
             onSuccess: () => { setPaymentFor(null); setPayment({ amount: '', paid_on: new Date().toISOString().slice(0, 10), note: '' }); },
         });
@@ -114,8 +114,8 @@ export default function Reservations({ reservations, products, statuses }: Props
             <Head title="Reservas" />
             <div className="p-4 sm:p-6 lg:p-8">
                 <PageHeader
-                    title="Reserva Anticipada de Urnas y AtaÃºdes"
-                    subtitle="Reserva â†’ abonos â†’ pago total â†’ emisiÃ³n de boleta. Descuentan stock automÃ¡ticamente."
+                    title="Reserva Anticipada de Urnas y Ataúdes"
+                    subtitle="Reserva → abonos → pago total → emisión de boleta. Descuentan stock automáticamente."
                     actions={<Button onClick={openCreate}><Plus className="size-4" /> Nueva reserva</Button>}
                 />
 
@@ -126,12 +126,12 @@ export default function Reservations({ reservations, products, statuses }: Props
                 </div>
 
                 <div className="mb-5 rounded-lg border border-[#d8e8d5] bg-[#f4fbf2] p-3 text-sm text-[#2f6b45]">
-                    <strong>Orden del flujo:</strong> 1) cree la reserva, 2) registre abonos, 3) al saldar pasa a Â«Pagado TotalÂ» y 4) use el botÃ³n verde <strong>Imprimir boleta</strong>. La etiqueta Â«AnuladaÂ» pertenece solo a boletas anuladas, no a reservas nuevas.
+                    <strong>Orden del flujo:</strong> 1) cree la reserva, 2) registre abonos, 3) al saldar pasa a «Pagado Total» y 4) use el botón verde <strong>Imprimir boleta</strong>. La etiqueta «Anulada» pertenece solo a boletas anuladas, no a reservas nuevas.
                 </div>
 
                 <Card padded={false}>
                     {reservations.length === 0 ? (
-                        <div className="p-5"><EmptyState message="TodavÃ­a no hay reservas registradas." /></div>
+                        <div className="p-5"><EmptyState message="Todavía no hay reservas registradas." /></div>
                     ) : (
                         <TableShell>
                             <thead>
@@ -148,7 +148,7 @@ export default function Reservations({ reservations, products, statuses }: Props
                             </thead>
                             <tbody>
                                 {reservations.map((item) => (
-                                    <tr key={item.id}>
+                                    <tr key={item.uuid}>
                                         <Td className="font-medium text-[#5a4a86]">{item.folio}</Td>
                                         <Td>
                                             <p className="font-medium">{item.customer_name}</p>
@@ -177,7 +177,7 @@ export default function Reservations({ reservations, products, statuses }: Props
                                                     <CircleDollarSign className="size-4" /> Abonar
                                                 </Button>
                                                 <Button variant="ghost" title="Editar" onClick={() => openEdit(item)}><Pencil className="size-4" /></Button>
-                                                <Button variant="ghost" title="Anular reserva" onClick={() => deleteRecord(`/reservas/${item.id}`, 'Â¿Anular la reserva y restaurar el stock?')}><Trash2 className="size-4" /></Button>
+                                                <Button variant="ghost" title="Anular reserva" onClick={() => deleteRecord(`/reservas/${item.uuid}`, '¿Anular la reserva y restaurar el stock?')}><Trash2 className="size-4" /></Button>
                                             </div>
                                         </Td>
                                     </tr>
@@ -205,7 +205,7 @@ export default function Reservations({ reservations, products, statuses }: Props
                                 <option value="">Seleccione un producto</option>
                                 {products.map((product) => (
                                     <option key={product.id} value={product.id} disabled={product.stock === 0}>
-                                        {product.name} Â· stock {product.stock} Â· {clp(product.price_clp)}
+                                        {product.name} · stock {product.stock} · {clp(product.price_clp)}
                                     </option>
                                 ))}
                             </select>
@@ -213,7 +213,7 @@ export default function Reservations({ reservations, products, statuses }: Props
                         <Field label="Valor total (CLP)">
                             <input type="number" min={0} className="funeraria-input" value={form.total_value} onChange={(e) => setForm({ ...form, total_value: e.target.value })} required />
                         </Field>
-                        <Field label="Abono inicial (CLP)" hint={editing ? 'Use el botÃ³n Abonar para agregar pagos.' : undefined}>
+                        <Field label="Abono inicial (CLP)" hint={editing ? 'Use el botón Abonar para agregar pagos.' : undefined}>
                             <input type="number" min={0} className="funeraria-input" value={form.paid_amount} onChange={(e) => setForm({ ...form, paid_amount: e.target.value })} disabled={!!editing} />
                         </Field>
                         <Field label="Estado">
@@ -232,7 +232,7 @@ export default function Reservations({ reservations, products, statuses }: Props
                 </form>
             </Modal>
 
-            <Modal open={!!paymentFor} onClose={() => setPaymentFor(null)} title={`Registrar abono Â· ${paymentFor?.folio ?? ''}`}>
+            <Modal open={!!paymentFor} onClose={() => setPaymentFor(null)} title={`Registrar abono · ${paymentFor?.folio ?? ''}`}>
                 {paymentFor && (
                     <form onSubmit={(event) => { event.preventDefault(); submitPayment(); }} className="space-y-4">
                         <p className="text-sm text-[#7a7285]">
@@ -258,4 +258,5 @@ export default function Reservations({ reservations, products, statuses }: Props
         </>
     );
 }
+
 

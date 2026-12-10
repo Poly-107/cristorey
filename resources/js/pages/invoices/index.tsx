@@ -80,7 +80,7 @@ type FormState = {
 
 const itemFromReservation = (reservation: ReservationOption | null): ItemForm[] => reservation
     ? [{
-        description: `Reserva ${reservation.folio} Â· ${reservation.customer_name}${reservation.product ? ` Â· ${reservation.product.name}` : ''}`,
+        description: `Reserva ${reservation.folio} · ${reservation.customer_name}${reservation.product ? ` · ${reservation.product.name}` : ''}`,
         quantity: '1',
         unit_price: String(reservation.total_value),
     }]
@@ -172,7 +172,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
 
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
         if (editing) {
-            router.put(`/boletas/${editing.id}`, payload, options);
+            router.put(`/boletas/${editing.uuid}`, payload, options);
         } else {
             router.post('/boletas', payload, options);
         }
@@ -180,7 +180,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
 
     const voidInvoice = () => {
         if (!voiding) return;
-        router.delete(`/boletas/${voiding.id}`, {
+        router.delete(`/boletas/${voiding.uuid}`, {
             data: { reason: voidReason },
             preserveScroll: true,
             onSuccess: () => {
@@ -196,12 +196,12 @@ export default function Invoices({ invoices, services, reservations, selectedRes
             <div className="p-4 sm:p-6 lg:p-8">
                 <PageHeader
                     title="Boletas y Detalle de Cobros"
-                    subtitle="Emita desde un expediente o desde una reserva. Desglose de Ã­tems, IVA, Cuota Mortuoria AFP y copago familiar."
+                    subtitle="Emita desde un expediente o desde una reserva. Desglose de ítems, IVA, Cuota Mortuoria AFP y copago familiar."
                     actions={<Button onClick={openCreate} disabled={services.length === 0}><Plus className="size-4" /> Imprimir boleta</Button>}
                 />
 
                 <div className="mb-5 rounded-lg border border-[#d8e8d5] bg-[#f4fbf2] p-3 text-sm text-[#2f6b45]">
-                    <strong>Flujo:</strong> la reserva se crea primero; luego se registran abonos, se completa el pago total y reciÃ©n se emite la boleta. AquÃ­ puede ver boletas de <strong>Expediente</strong> y <strong>Desde reserva</strong>. Â«AnuladaÂ» es solo el estado de una boleta anulada.
+                    <strong>Flujo:</strong> la reserva se crea primero; luego se registran abonos, se completa el pago total y recién se emite la boleta. Aquí puede ver boletas de <strong>Expediente</strong> y <strong>Desde reserva</strong>. «Anulada» es solo el estado de una boleta anulada.
                 </div>
 
                 <div className="mb-5 grid gap-4 sm:grid-cols-3">
@@ -212,7 +212,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
 
                 <Card padded={false}>
                     {invoices.length === 0 ? (
-                        <div className="p-5"><EmptyState message="TodavÃ­a no se han emitido boletas." /></div>
+                        <div className="p-5"><EmptyState message="Todavía no se han emitido boletas." /></div>
                     ) : (
                         <TableShell>
                             <thead>
@@ -232,7 +232,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                             </thead>
                             <tbody>
                                 {invoices.map((invoice) => (
-                                    <tr key={invoice.id} className={invoice.voided_at ? 'opacity-60' : ''}>
+                                    <tr key={invoice.uuid} className={invoice.voided_at ? 'opacity-60' : ''}>
                                         <Td className="font-medium text-[#5a4a86]">{invoice.folio}</Td>
                                         <Td>
                                             <Badge tone={invoice.reservation_id ? 'green' : 'lavender'}>
@@ -255,7 +255,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                                         <Td><Badge tone={invoice.email_sent ? 'green' : 'gray'}>{invoice.email_sent ? 'Enviada' : 'No enviada'}</Badge></Td>
                                         <Td>
                                             <div className="flex gap-1">
-                                                <Button variant="ghost" title="Imprimir / guardar como PDF" onClick={() => window.open(`/boletas/${invoice.id}/imprimir`, '_blank')}><Printer className="size-4" /></Button>
+                                                <Button variant="ghost" title="Imprimir / guardar como PDF" onClick={() => window.open(invoice.print_url ?? `/boletas/${invoice.uuid}/imprimir`, '_blank')}><Printer className="size-4" /></Button>
                                                 {!invoice.voided_at && (
                                                     <>
                                                         <Button variant="ghost" title="Editar boleta" onClick={() => openEdit(invoice)}><Pencil className="size-4" /></Button>
@@ -270,7 +270,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                         </TableShell>
                     )}
                 </Card>
-                <p className="mt-3 text-xs text-[#8b8495]">Las boletas anuladas se conservan para auditorÃ­a y no se consideran en los totales.</p>
+                <p className="mt-3 text-xs text-[#8b8495]">Las boletas anuladas se conservan para auditoría y no se consideran en los totales.</p>
             </div>
 
             <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Editar boleta ${editing.folio}` : 'Imprimir boleta'} wide>
@@ -284,7 +284,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                             >
                                 <option value="">Sin expediente</option>
                                 {services.map((service) => (
-                                    <option key={service.id} value={service.id}>{service.code} Â· {service.deceased_name}</option>
+                                    <option key={service.id} value={service.id}>{service.code} · {service.deceased_name}</option>
                                 ))}
                             </select>
                         </Field>
@@ -302,12 +302,12 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                                 <option value="">Sin reserva</option>
                                 {reservations.map((reservation) => (
                                     <option key={reservation.id} value={reservation.id}>
-                                        {reservation.folio} Â· {reservation.customer_name} Â· {reservation.status}
+                                        {reservation.folio} · {reservation.customer_name} · {reservation.status}
                                     </option>
                                 ))}
                             </select>
                         </Field>
-                        <Field label="Fecha de emisiÃ³n">
+                        <Field label="Fecha de emisión">
                             <input type="date" className="funeraria-input" value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} required />
                         </Field>
                     </div>
@@ -315,14 +315,14 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                     <div>
                         <div className="mb-2 flex items-center justify-between">
                             <h3 className="text-sm font-semibold text-[#2d2542]">Detalle de cobros</h3>
-                            <Button variant="light" onClick={() => setItems([...items, { description: '', quantity: '1', unit_price: '' }])}>+ Agregar Ã­tem</Button>
+                            <Button variant="light" onClick={() => setItems([...items, { description: '', quantity: '1', unit_price: '' }])}>+ Agregar ítem</Button>
                         </div>
                         <div className="space-y-2">
                             {items.map((item, index) => (
                                 <div key={index} className="grid gap-2 sm:grid-cols-[1fr_90px_130px_36px]">
                                     <input
                                         className="funeraria-input"
-                                        placeholder="DescripciÃ³n del Ã­tem"
+                                        placeholder="Descripción del ítem"
                                         value={item.description}
                                         onChange={(e) => updateItem(index, { description: e.target.value })}
                                         required
@@ -331,14 +331,14 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                                     <input type="number" min={0} className="funeraria-input" placeholder="Precio unitario" value={item.unit_price} onChange={(e) => updateItem(index, { unit_price: e.target.value })} required />
                                     <Button
                                         variant="ghost"
-                                        title="Quitar Ã­tem"
+                                        title="Quitar ítem"
                                         disabled={items.length === 1}
                                         onClick={() => setItems(items.filter((_, i) => i !== index))}
                                     ><Trash2 className="size-4" /></Button>
                                 </div>
                             ))}
                         </div>
-                        <p className="mt-2 text-xs text-[#8b8495]">Todos los campos de cada Ã­tem son obligatorios.</p>
+                        <p className="mt-2 text-xs text-[#8b8495]">Todos los campos de cada ítem son obligatorios.</p>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -346,7 +346,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                             <Checkbox
                                 checked={form.apply_afp}
                                 onChange={(value) => setForm({ ...form, apply_afp: value })}
-                                label={`Aplicar Cuota Mortuoria AFP (${afpUf} UF Â· ${clp(ufValue)} c/u)`}
+                                label={`Aplicar Cuota Mortuoria AFP (${afpUf} UF · ${clp(ufValue)} c/u)`}
                             />
                             <Field label="Copago familiar (CLP)">
                                 <input type="number" min={0} className="funeraria-input" value={form.family_copay} onChange={(e) => setForm({ ...form, family_copay: e.target.value })} />
@@ -360,7 +360,7 @@ export default function Invoices({ invoices, services, reservations, selectedRes
                             )}
                         </div>
                         <div className="rounded-lg border border-[#ddd3ef] bg-[#fcfbfe] p-4 text-sm">
-                            <p className="mb-3 font-semibold text-[#5a4a86]">Resumen del cÃ¡lculo</p>
+                            <p className="mb-3 font-semibold text-[#5a4a86]">Resumen del cálculo</p>
                             <div className="space-y-1.5 text-[#6f6878]">
                                 <p className="flex justify-between"><span>Neto</span><span>{clp(net)}</span></p>
                                 <p className="flex justify-between"><span>IVA (19%)</span><span>{clp(iva)}</span></p>
@@ -382,8 +382,8 @@ export default function Invoices({ invoices, services, reservations, selectedRes
 
             <Modal open={Boolean(voiding)} onClose={() => setVoiding(null)} title={`Anular boleta ${voiding?.folio ?? ''}`}>
                 <form onSubmit={(event) => { event.preventDefault(); voidInvoice(); }} className="space-y-4">
-                    <p className="text-sm text-[#6f6878]">La boleta se conservarÃ¡ en el historial y dejarÃ¡ de considerarse en los totales.</p>
-                    <Field label="Motivo de la anulaciÃ³n">
+                    <p className="text-sm text-[#6f6878]">La boleta se conservará en el historial y dejará de considerarse en los totales.</p>
+                    <Field label="Motivo de la anulación">
                         <textarea
                             rows={3}
                             className="funeraria-input"
@@ -403,4 +403,5 @@ export default function Invoices({ invoices, services, reservations, selectedRes
         </>
     );
 }
+
 

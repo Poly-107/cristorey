@@ -57,7 +57,7 @@ export default function Welcome() {
                                 <div>
                                     <BrandWordmark className="block text-lg leading-none" />
                                     <p className="mt-1 text-[9px] font-medium tracking-[0.22em] text-white/70 uppercase">
-                                        Funeraria Â· Temuco
+                                        Funeraria · Temuco
                                     </p>
                                 </div>
                             </div>
@@ -80,13 +80,13 @@ export default function Welcome() {
                                 Servicio funerario en Temuco
                             </span>
                             <h1 className="mt-6 text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
-                                AcompaÃ±amos cada despedida con{' '}
+                                Acompañamos cada despedida con{' '}
                                 <span className="text-[#7b68ae]">respeto y serenidad</span>
                             </h1>
                             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#6f6878]">
                                 En Funeraria Cristo Rey cuidamos cada detalle para que su familia pueda
                                 despedirse con tranquilidad. Nos encargamos de los servicios funerarios,
-                                velatorios, ceremonias y traslados con atenciÃ³n cercana y profesional.
+                                velatorios, ceremonias y traslados con atención cercana y profesional.
                             </p>
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <a
@@ -106,7 +106,7 @@ export default function Welcome() {
                                 </a>
                             </div>
                             <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-[#7a7285]">
-                                <span className="flex items-center gap-2"><Clock3 className="size-4 text-[#7b68ae]" /> AtenciÃ³n 24 horas</span>
+                                <span className="flex items-center gap-2"><Clock3 className="size-4 text-[#7b68ae]" /> Atención 24 horas</span>
                                 <span className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#7b68ae]" /> Equipo experimentado</span>
                             </div>
                         </div>
@@ -118,13 +118,13 @@ export default function Welcome() {
                                 <AppLogoIcon className="size-14 fill-current opacity-90" />
                                 <BrandWordmark as="h2" className="mt-10 block text-4xl" />
                                 <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">
-                                    Una casa funeraria dedicada a acompaÃ±ar a las familias de Temuco
+                                    Una casa funeraria dedicada a acompañar a las familias de Temuco
                                     con dignidad, calidez y compromiso.
                                 </p>
                                 <div className="mt-12 grid grid-cols-2 gap-4 border-t border-white/15 pt-6">
                                     <div>
                                         <p className="text-2xl font-semibold">24/7</p>
-                                        <p className="text-xs text-white/65">AtenciÃ³n permanente</p>
+                                        <p className="text-xs text-white/65">Atención permanente</p>
                                     </div>
                                     <div>
                                         <p className="text-2xl font-semibold">Temuco</p>
@@ -138,14 +138,14 @@ export default function Welcome() {
                     <section className="border-y border-[#e5dfd5] bg-white">
                         <div className="mx-auto max-w-6xl px-6 py-16">
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7b68ae]">Servicios funerarios</p>
-                            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">Un acompaÃ±amiento integral</h2>
+                            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">Un acompañamiento integral</h2>
                             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#7a7285]">
                                 Cada servicio se coordina con nuestra familia colaboradora y se registra
                                 en el sistema para dar seguimiento claro a su solicitud.
                             </p>
                             {servicePackages.length === 0 ? (
                                 <div className="funeraria-card mt-8 p-8 text-center text-sm text-[#7a7285]">
-                                    Estamos actualizando nuestros servicios. Consulte disponibilidad por telÃ©fono.
+                                    Estamos actualizando nuestros servicios. Consulte disponibilidad por teléfono.
                                 </div>
                             ) : (
                                 <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -185,8 +185,8 @@ export default function Welcome() {
                     <section id="minicatalogo" className="mx-auto max-w-6xl px-6 py-16">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7b68ae]">MinicatÃ¡logo</p>
-                                <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">Urnas y ataÃºdes disponibles</h2>
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7b68ae]">Minicatálogo</p>
+                                <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">Urnas y ataúdes disponibles</h2>
                                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#7a7285]">
                                     Precios de referencia en pesos chilenos. Su disponibilidad final se
                                     confirma al coordinar la reserva con nuestro equipo.
@@ -196,14 +196,14 @@ export default function Welcome() {
                                 href={auth.user ? '/catalogo' : login().url}
                                 className="inline-flex items-center gap-2 self-start rounded-lg border border-[#e5dfd5] bg-white px-4 py-2.5 text-sm font-semibold text-[#5a4a86] transition hover:bg-[#f1ecf8]"
                             >
-                                {auth.user ? 'Ver catÃ¡logo completo' : 'Ingresar para ver el catÃ¡logo'}
+                                {auth.user ? 'Ver catálogo completo' : 'Ingresar para ver el catálogo'}
                                 <ArrowRight className="size-4" />
                             </Link>
                         </div>
 
                         {products.length === 0 ? (
                             <div className="funeraria-card mt-8 p-8 text-center text-sm text-[#7a7285]">
-                                Estamos actualizando nuestro catÃ¡logo. Consulte disponibilidad por telÃ©fono.
+                                Estamos actualizando nuestro catálogo. Consulte disponibilidad por teléfono.
                             </div>
                         ) : (
                             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -254,14 +254,14 @@ export default function Welcome() {
 
                         <div className="funeraria-card mt-8 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-[#7b68ae]">CÃ³mo funciona</p>
+                                <p className="text-xs font-semibold uppercase tracking-wide text-[#7b68ae]">Cómo funciona</p>
                                 <p className="mt-1 text-sm text-[#6f6878]">
                                     {flow.join(' â†’ ')}. La boleta se emite al finalizar el pago total.
                                 </p>
                             </div>
                             <span className="inline-flex items-center gap-2 text-xs text-[#8b8495]">
                                 <ShieldCheck className="size-4 text-[#7b68ae]" />
-                                AtenciÃ³n reservada y confidencial
+                                Atención reservada y confidencial
                             </span>
                         </div>
                     </section>
@@ -312,8 +312,8 @@ export default function Welcome() {
                                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7b68ae]">Contacto</p>
                                 <h2 className="mt-3 text-2xl font-semibold">Estamos para ayudarle</h2>
                                 <p className="mt-3 text-sm leading-relaxed text-[#7a7285]">
-                                    Nuestro equipo estÃ¡ disponible para orientarle en cada paso,
-                                    con informaciÃ³n clara y atenciÃ³n humana.
+                                    Nuestro equipo está disponible para orientarle en cada paso,
+                                    con información clara y atención humana.
                                 </p>
                                 <div className="mt-6 flex flex-wrap gap-3">
                                     <a
@@ -337,7 +337,7 @@ export default function Welcome() {
                                 <p className="flex items-center gap-3"><MapPin className="size-4 text-[#7b68ae]" /> Av. Alemania 0450, Temuco, Chile</p>
                                 <p className="flex items-center gap-3"><Phone className="size-4 text-[#7b68ae]" /> {phone}</p>
                                 <p className="flex items-center gap-3"><Mail className="size-4 text-[#7b68ae]" /> contacto@cristorey.cl</p>
-                                <p className="flex items-center gap-3"><Clock3 className="size-4 text-[#7b68ae]" /> AtenciÃ³n las 24 horas, todos los dÃ­as</p>
+                                <p className="flex items-center gap-3"><Clock3 className="size-4 text-[#7b68ae]" /> Atención las 24 horas, todos los días</p>
                             </div>
                         </div>
                     </section>
@@ -345,8 +345,8 @@ export default function Welcome() {
 
                 <footer className="border-t border-[#e5dfd5] bg-white">
                     <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-[#8b8495] sm:flex-row sm:items-center sm:justify-between">
-                        <p>Â© {new Date().getFullYear()} Funeraria Cristo Rey Â· Temuco, Chile</p>
-                        <p>Sistema integral de gestiÃ³n funeraria e inventario</p>
+                        <p>© {new Date().getFullYear()} Funeraria Cristo Rey · Temuco, Chile</p>
+                        <p>Sistema integral de gestión funeraria e inventario</p>
                     </div>
                 </footer>
             </div>
