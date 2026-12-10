@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Trip extends Model
 {
     protected $fillable = [
-        'vehicle_id', 'driver_id', 'service_id', 'origin', 'destination', 'waypoints',
+        'vehicle_id', 'driver_id', 'fleet_driver_id', 'service_id', 'origin', 'destination', 'waypoints',
         'trip_date', 'start_time', 'end_time', 'status', 'notes', 'contact_name', 'contact_phone',
         'origin_lat', 'origin_lng', 'destination_lat', 'destination_lng',
     ];
@@ -33,6 +33,11 @@ class Trip extends Model
     public function driver(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function fleetDriver(): BelongsTo
+    {
+        return $this->belongsTo(Driver::class, 'fleet_driver_id');
     }
 
     public function service(): BelongsTo

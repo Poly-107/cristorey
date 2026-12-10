@@ -1,5 +1,5 @@
-﻿import { Head, router, usePage } from '@inertiajs/react';
-import { CarFront, CirclePlay, ExternalLink, Flag, MapPinned, Navigation, Plus, Trash2 } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { CarFront, CirclePlay, ExternalLink, Flag, MapPinned, Navigation, Pencil, Plus, Trash2, UserRound, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
     Badge,
@@ -21,10 +21,12 @@ import {
 import { RouteMapPanel, googleMapsDirectionsUrl } from '@/components/funeraria/route-map';
 
 type Vehicle = { id: number; name: string; plate: string; type: string; capacity: number; status: string };
+type Driver = { id: number; name: string; license_number: string | null; active: boolean };
 type Trip = {
     id: number;
     vehicle_id: number;
     driver_id: number | null;
+    fleet_driver_id: number | null;
     origin: string | null;
     destination: string;
     waypoints: string[] | null;
@@ -37,13 +39,14 @@ type Trip = {
     contact_phone: string | null;
     vehicle: Vehicle;
     driver: { id: number; name: string } | null;
+    fleet_driver: Driver | null;
     service: { id: number; code: string; deceased_name: string } | null;
 };
 
 type Props = {
     vehicles: Vehicle[];
     trips: Trip[];
-    drivers: Array<{ id: number; name: string; role: string }>;
+    drivers: Driver[];
     services: Array<{ id: number; code: string; deceased_name: string }>;
     date: string;
     statuses: string[];
@@ -57,11 +60,14 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
     const errors = (page.props as any).errors ?? {};
     const [vehicleOpen, setVehicleOpen] = useState(false);
     const [tripOpen, setTripOpen] = useState(false);
+    const [driversOpen, setDriversOpen] = useState(false);
     const [selectedTripId, setSelectedTripId] = useState<number | null>(trips[0]?.id ?? null);
     const [vehicleForm, setVehicleForm] = useState({ name: '', plate: '', type: 'Carroza', capacity: '4' });
+    const [driverForm, setDriverForm] = useState({ name: '', license_number: '', active: true });
+    const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
     const [tripForm, setTripForm] = useState({
         vehicle_id: vehicles[0] ? String(vehicles[0].id) : '',
-        driver_id: drivers[0] ? String(drivers[0].id) : '',
+        fleet_driver_id: '',
         service_id: '',
         origin: baseOrigin,
         destination: '',
@@ -77,6 +83,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
 
     const selectedTrip = useMemo(() => trips.find((t) => t.id === selectedTripId) ?? trips[0] ?? null, [trips, selectedTripId]);
     const inProgress = trips.filter((trip) => trip.status === 'En curso').length;
+    const activeDrivers = drivers.filter((d) => d.active);
 
     const saveVehicle = () => {
         router.post('/flota/vehiculos', vehicleForm, { preserveScroll: true, onSuccess: () => setVehicleOpen(false) });
@@ -85,7 +92,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
     const saveTrip = () => {
         router.post('/flota/recorridos', {
             vehicle_id: tripForm.vehicle_id,
-            driver_id: tripForm.driver_id || null,
+            fleet_driver_id: tripForm.fleet_driver_id || null,
             service_id: tripForm.service_id || null,
             origin: tripForm.origin || null,
             destination: tripForm.destination,
@@ -103,6 +110,18 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                 setTripForm((f) => ({ ...f, destination: '', waypoint1: '', waypoint2: '', notes: '', contact_name: '', contact_phone: '', service_id: '', start_time: '', end_time: '' }));
             },
         });
+    };
+
+    const saveDriver = () => {
+        const payload = { ...driverForm, active: driverForm.active };
+        const options = { preserveScroll: true, onSuccess: () => { setEditingDriver(null); setDriverForm({ name: '', license_number: '', active: true }); } };
+        if (editingDriver) router.put(`/flota/choferes/${editingDriver.id}`, payload, options);
+        else router.post('/flota/choferes', payload, options);
+    };
+
+    const editDriver = (driver: Driver) => {
+        setEditingDriver(driver);
+        setDriverForm({ name: driver.name, license_number: driver.license_number ?? '', active: driver.active });
     };
 
     return (
@@ -124,6 +143,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                             />
                             {!isDriver && (
                                 <>
+                                    <Button variant="light" onClick={() => setDriversOpen(true)}><Users className="size-4" /> Gestionar choferes</Button>
                                     <Button variant="light" onClick={() => setVehicleOpen(true)}><Plus className="size-4" /> Vehículo</Button>
                                     <Button onClick={() => setTripOpen(true)}><Plus className="size-4" /> Recorrido</Button>
                                 </>
@@ -184,12 +204,13 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                                 {trips.map((trip) => {
                                     const selected = selectedTrip?.id === trip.id;
                                     const canOperate = !isDriver || trip.driver_id === auth.user.id;
+                                    const driverName = trip.fleet_driver?.name ?? trip.driver?.name ?? 'Sin asignar';
                                     return (
                                         <tr key={trip.id} className={selected ? 'bg-[#f7f3fb]' : ''}>
                                             <Td className="font-medium">
                                                 <button type="button" className="text-left" onClick={() => setSelectedTripId(trip.id)}>
                                                     <div>{trip.vehicle.name}</div>
-                                                    <div className="text-xs font-normal text-[#8b8495]">{trip.driver?.name ?? 'Sin asignar'}{trip.service ? ` · ${trip.service.code}` : ''}</div>
+                                                    <div className="text-xs font-normal text-[#8b8495]">{driverName}{trip.service ? ` · ${trip.service.code}` : ''}</div>
                                                 </button>
                                             </Td>
                                             <Td>
@@ -266,10 +287,14 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                                 {vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.plate}</option>)}
                             </select>
                         </Field>
-                        <Field label="Chofer">
-                            <select className="funeraria-input" value={tripForm.driver_id} onChange={(e) => setTripForm({ ...tripForm, driver_id: e.target.value })}>
+                        <Field label="Chofer" hint={activeDrivers.length === 0 ? 'No hay choferes activos. Usa "Gestionar choferes" para agregarlos.' : undefined}>
+                            <select className="funeraria-input" value={tripForm.fleet_driver_id} onChange={(e) => setTripForm({ ...tripForm, fleet_driver_id: e.target.value })}>
                                 <option value="">Sin asignar</option>
-                                {drivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.name}</option>)}
+                                {activeDrivers.map((driver) => (
+                                    <option key={driver.id} value={driver.id}>
+                                        {driver.name}{driver.license_number ? ` · Licencia ${driver.license_number}` : ''}
+                                    </option>
+                                ))}
                             </select>
                         </Field>
                         <Field label="Expediente (opcional)">
@@ -315,6 +340,69 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                         <Button type="submit">Programar recorrido</Button>
                     </div>
                 </form>
+            </Modal>
+
+            <Modal open={driversOpen} onClose={() => { setDriversOpen(false); setEditingDriver(null); setDriverForm({ name: '', license_number: '', active: true }); }} title="Gestionar choferes" wide>
+                <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e5dfd5] bg-[#faf8f5] p-3">
+                        <div>
+                            <p className="text-sm font-medium text-[#2d2542]">Choferes de la flota</p>
+                            <p className="text-xs text-[#7a7285]">Registra choferes reales para asignarlos a recorridos. Los inactivos se conservan en el historial.</p>
+                        </div>
+                        <Button variant="light" onClick={() => router.post('/flota/choferes/demo', {}, { preserveScroll: true })}>
+                            <UserRound className="size-4" /> Cargar 4 choferes demo
+                        </Button>
+                    </div>
+
+                    <form onSubmit={(e) => { e.preventDefault(); saveDriver(); }} className="grid gap-3 sm:grid-cols-[1fr_220px_auto_auto] sm:items-end">
+                        <Field label={editingDriver ? 'Nombre del chofer (editando)' : 'Nombre completo'}>
+                            <input className="funeraria-input" value={driverForm.name} onChange={(e) => setDriverForm({ ...driverForm, name: e.target.value })} placeholder="Ej.: Juan Carlos Muñoz Soto" required />
+                        </Field>
+                        <Field label="Licencia de conducir">
+                            <input className="funeraria-input" value={driverForm.license_number} onChange={(e) => setDriverForm({ ...driverForm, license_number: e.target.value })} placeholder="Ej.: A3-9.842.115-3" />
+                        </Field>
+                        <label className="flex items-center gap-2 pb-2 text-sm text-[#5f576e]">
+                            <input type="checkbox" checked={driverForm.active} onChange={(e) => setDriverForm({ ...driverForm, active: e.target.checked })} />
+                            Activo
+                        </label>
+                        <div className="flex gap-2">
+                            {editingDriver && <Button variant="light" onClick={() => { setEditingDriver(null); setDriverForm({ name: '', license_number: '', active: true }); }}>Cancelar</Button>}
+                            <Button type="submit">{editingDriver ? 'Guardar' : 'Agregar chofer'}</Button>
+                        </div>
+                    </form>
+
+                    {drivers.length === 0 ? (
+                        <EmptyState message="No hay choferes registrados. Agrega uno o carga los 4 choferes de demostración." />
+                    ) : (
+                        <TableShell>
+                            <thead>
+                                <tr>
+                                    <Th>Nombre</Th>
+                                    <Th>Licencia</Th>
+                                    <Th>Estado</Th>
+                                    <Th>Acciones</Th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {drivers.map((driver) => (
+                                    <tr key={driver.id}>
+                                        <Td className="font-medium text-[#2d2542]">{driver.name}</Td>
+                                        <Td className="text-[#7a7285]">{driver.license_number || '—'}</Td>
+                                        <Td><Badge tone={driver.active ? 'green' : 'gray'}>{driver.active ? 'Activo' : 'Inactivo'}</Badge></Td>
+                                        <Td>
+                                            <div className="flex gap-1">
+                                                <Button variant="ghost" title="Editar" onClick={() => editDriver(driver)}><Pencil className="size-4" /></Button>
+                                                <Button variant="light" onClick={() => router.patch(`/flota/choferes/${driver.id}/estado`, {}, { preserveScroll: true })}>
+                                                    {driver.active ? 'Desactivar' : 'Activar'}
+                                                </Button>
+                                            </div>
+                                        </Td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </TableShell>
+                    )}
+                </div>
             </Modal>
         </>
     );

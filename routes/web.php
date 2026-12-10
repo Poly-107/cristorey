@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AgreementController;
@@ -23,9 +23,9 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // MÃ³dulos operativos: gerencia, encargado y mostrador
+    // Módulos operativos: gerencia, encargado y mostrador
     Route::middleware('role:dueno,encargado,mostrador')->group(function () {
-        // MÃ³dulo de Servicios Funerarios: catÃ¡logo de paquetes y cotizaciones.
+        // Módulo de Servicios Funerarios: catálogo de paquetes y cotizaciones.
         Route::get('servicios/cotizaciones', [QuoteController::class, 'index'])->name('servicios.cotizaciones.index');
         Route::post('servicios/cotizaciones', [QuoteController::class, 'store'])->name('servicios.cotizaciones.store');
         Route::put('servicios/cotizaciones/{quote}', [QuoteController::class, 'update'])->name('servicios.cotizaciones.update');
@@ -64,7 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('convenios/{agreement}/estado', [AgreementController::class, 'toggleActive'])->name('convenios.toggle');
     });
 
-    // EmisiÃ³n de boletas: gerencia y mostrador
+    // Emisión de boletas: gerencia y mostrador
     Route::middleware('role:dueno,mostrador')->group(function () {
         Route::resource('boletas', InvoiceController::class)
             ->except(['show', 'create', 'edit'])
@@ -92,7 +92,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('donaciones/{donation}/estado', [DonationController::class, 'toggleActive'])->name('donaciones.toggle');
     });
 
-    // Flota: lectura y cambio de estado para todos los roles de flota; gestiÃ³n solo para gerencia/encargado
+    // Flota: lectura y cambio de estado para todos los roles de flota; gestión solo para gerencia/encargado
     Route::middleware('role:dueno,encargado,chofer')->group(function () {
         Route::get('flota', [FleetController::class, 'index'])->name('flota.index');
         Route::post('flota/recorridos/{trip}/iniciar', [FleetController::class, 'start'])->name('flota.trips.start');
@@ -101,12 +101,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('role:dueno,encargado')->group(function () {
         Route::post('flota/vehiculos', [FleetController::class, 'storeVehicle'])->name('flota.vehicles.store');
+        Route::post('flota/choferes', [FleetController::class, 'storeDriver'])->name('flota.drivers.store');
+        Route::put('flota/choferes/{driver}', [FleetController::class, 'updateDriver'])->name('flota.drivers.update');
+        Route::patch('flota/choferes/{driver}/estado', [FleetController::class, 'toggleDriver'])->name('flota.drivers.toggle');
+        Route::post('flota/choferes/demo', [FleetController::class, 'seedDemoDrivers'])->name('flota.drivers.demo');
         Route::post('flota/recorridos', [FleetController::class, 'storeTrip'])->name('flota.trips.store');
         Route::put('flota/recorridos/{trip}', [FleetController::class, 'updateTrip'])->name('flota.trips.update');
         Route::delete('flota/recorridos/{trip}', [FleetController::class, 'destroyTrip'])->name('flota.trips.destroy');
     });
 
-    // GestiÃ³n de colaboradores: exclusivo de gerencia
+    // Gestión de colaboradores: exclusivo de gerencia
     Route::middleware('role:dueno')->group(function () {
         Route::resource('usuarios', UserController::class)
             ->except(['show', 'create', 'edit', 'destroy'])
@@ -116,5 +120,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+
 
 
