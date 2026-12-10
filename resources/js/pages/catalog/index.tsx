@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+﻿import { Head, router } from '@inertiajs/react';
 import { Archive, ExternalLink, Pencil, Plus, Power } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -50,7 +50,7 @@ type FormState = {
 
 const emptyForm = (category: string): FormState => ({
     name: '', category, length_cm: '', width_cm: '', height_cm: '', material: '',
-    price_clp: '', stock: '', min_stock: '3', reference_url: '', active: true, image: null, remove_image: false,
+    price_clp: '', stock: '', min_stock: '2', reference_url: '', active: true, image: null, remove_image: false,
 });
 
 export default function Catalog({ items, categories }: Props) {
@@ -114,11 +114,11 @@ export default function Catalog({ items, categories }: Props) {
 
     return (
         <>
-            <Head title="Urnas y Ataúdes" />
+            <Head title="Urnas y AtaÃºdes" />
             <div className="p-4 sm:p-6 lg:p-8">
                 <PageHeader
-                    title="Mantenedor de Urnas y Ataúdes"
-                    subtitle="Catálogo de productos funerarios, dimensiones, materiales, precios y stock disponible."
+                    title="Mantenedor de Urnas y AtaÃºdes"
+                    subtitle="CatÃ¡logo de productos funerarios, dimensiones, materiales, precios y stock disponible."
                     actions={<Button onClick={openCreate}><Plus className="size-4" /> Nuevo producto</Button>}
                 />
 
@@ -140,7 +140,7 @@ export default function Catalog({ items, categories }: Props) {
                 </div>
 
                 {visible.length === 0 ? (
-                    <EmptyState message="No hay productos en esta categoría." />
+                    <EmptyState message="No hay productos en esta categorÃ­a." />
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {visible.map((item) => (
@@ -162,14 +162,14 @@ export default function Catalog({ items, categories }: Props) {
                                             <p className="mt-1 text-xs text-[#8b8495]">{item.category}</p>
                                         </div>
                                         <div className="flex flex-wrap justify-end gap-1">
-                                            {item.stock < item.min_stock && <Badge tone="amber">Stock bajo</Badge>}
+                                            {item.stock <= item.min_stock && <Badge tone="amber">Stock crítico</Badge>}
                                             <Badge tone={item.active ? 'green' : 'gray'}>{item.active ? 'Activo' : 'Inactivo'}</Badge>
                                         </div>
                                     </div>
                                     <div className="mt-4 space-y-1.5 text-sm text-[#6f6878]">
                                         <p>Dimensiones: <span className="font-medium">{item.length_cm} x {item.width_cm} x {item.height_cm} cm</span></p>
                                         <p>Material: <span className="font-medium">{item.material || 'No indicado'}</span></p>
-                                        <p>Stock: <span className="font-medium">{item.stock} unidades</span> <span className="text-xs text-[#8b8495]">(mín. {item.min_stock})</span></p>
+                                        <p>Stock: <span className="font-medium">{item.stock} unidades</span> <span className="text-xs text-[#8b8495]">(mÃ­n. {item.min_stock})</span></p>
                                     </div>
                                     <div className="mt-4 flex items-center justify-between border-t border-[#e5dfd5] pt-4">
                                         <span className="text-lg font-semibold text-[#5a4a86]">{clp(item.price_clp)}</span>
@@ -202,24 +202,24 @@ export default function Catalog({ items, categories }: Props) {
                         <Field label="Nombre del modelo" className="sm:col-span-2">
                             <input className="funeraria-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
                         </Field>
-                        <Field label="Categoría">
+                        <Field label="CategorÃ­a">
                             <select className="funeraria-input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                                 {categories.map((category) => <option key={category}>{category}</option>)}
                             </select>
                         </Field>
                         <Field label="Material">
-                            <input className="funeraria-input" value={form.material} onChange={(e) => setForm({ ...form, material: e.target.value })} placeholder="Ej.: Roble, mármol, latón" />
+                            <input className="funeraria-input" value={form.material} onChange={(e) => setForm({ ...form, material: e.target.value })} placeholder="Ej.: Roble, mÃ¡rmol, latÃ³n" />
                         </Field>
                         <Field label="Largo (cm)"><input type="number" min={1} className="funeraria-input" value={form.length_cm} onChange={(e) => setForm({ ...form, length_cm: e.target.value })} required /></Field>
                         <Field label="Ancho (cm)"><input type="number" min={1} className="funeraria-input" value={form.width_cm} onChange={(e) => setForm({ ...form, width_cm: e.target.value })} required /></Field>
                         <Field label="Alto (cm)"><input type="number" min={1} className="funeraria-input" value={form.height_cm} onChange={(e) => setForm({ ...form, height_cm: e.target.value })} required /></Field>
                         <Field label="Precio (CLP)"><input type="number" min={0} className="funeraria-input" value={form.price_clp} onChange={(e) => setForm({ ...form, price_clp: e.target.value })} required /></Field>
                         <Field label="Stock disponible"><input type="number" min={0} className="funeraria-input" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></Field>
-                        <Field label="Stock mínimo (alerta)"><input type="number" min={0} className="funeraria-input" value={form.min_stock} onChange={(e) => setForm({ ...form, min_stock: e.target.value })} required /></Field>
+                        <Field label="Stock mÃ­nimo (alerta)"><input type="number" min={0} className="funeraria-input" value={form.min_stock} onChange={(e) => setForm({ ...form, min_stock: e.target.value })} required /></Field>
                         <Field label="URL de referencia (opcional)">
                             <input type="url" className="funeraria-input" value={form.reference_url} onChange={(e) => setForm({ ...form, reference_url: e.target.value })} placeholder="https://..." />
                         </Field>
-                        <Field label="Imagen del catálogo (opcional)" hint="JPG, PNG o WebP · máximo 2 MB">
+                        <Field label="Imagen del catÃ¡logo (opcional)" hint="JPG, PNG o WebP Â· mÃ¡ximo 2 MB">
                             <input type="file" accept="image/*" className="funeraria-input" onChange={(e) => setForm({ ...form, image: e.target.files?.[0] ?? null })} />
                         </Field>
                     </div>
@@ -236,3 +236,4 @@ export default function Catalog({ items, categories }: Props) {
         </>
     );
 }
+

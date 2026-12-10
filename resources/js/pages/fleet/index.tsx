@@ -52,7 +52,9 @@ type Props = {
 };
 
 export default function Fleet({ vehicles, trips, drivers, services, date, isDriver, baseOrigin }: Props) {
-    const { auth } = usePage().props;
+    const page = usePage<{ auth: { user: { id: number } }; errors: Record<string, string> }>();
+    const auth = (page.props as any).auth;
+    const errors = (page.props as any).errors ?? {};
     const [vehicleOpen, setVehicleOpen] = useState(false);
     const [tripOpen, setTripOpen] = useState(false);
     const [selectedTripId, setSelectedTripId] = useState<number | null>(trips[0]?.id ?? null);
@@ -67,6 +69,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
         waypoint2: '',
         trip_date: date,
         start_time: '',
+        end_time: '',
         contact_name: '',
         contact_phone: '',
         notes: '',
@@ -89,6 +92,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
             waypoints: [tripForm.waypoint1, tripForm.waypoint2].filter((v) => v.trim()),
             trip_date: tripForm.trip_date,
             start_time: tripForm.start_time || null,
+            end_time: tripForm.end_time || null,
             contact_name: tripForm.contact_name || null,
             contact_phone: tripForm.contact_phone || null,
             notes: tripForm.notes || null,
@@ -96,7 +100,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
             preserveScroll: true,
             onSuccess: () => {
                 setTripOpen(false);
-                setTripForm((f) => ({ ...f, destination: '', waypoint1: '', waypoint2: '', notes: '', contact_name: '', contact_phone: '', service_id: '' }));
+                setTripForm((f) => ({ ...f, destination: '', waypoint1: '', waypoint2: '', notes: '', contact_name: '', contact_phone: '', service_id: '', start_time: '', end_time: '' }));
             },
         });
     };
@@ -195,7 +199,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                                                     {(trip.waypoints ?? []).length > 0 && <p className="text-xs text-[#8b8495]">Paradas: {(trip.waypoints ?? []).join(' · ')}</p>}
                                                 </div>
                                             </Td>
-                                            <Td className="text-[#7a7285]">{trip.start_time ?? '—'} / {trip.end_time ?? '—'}</Td>
+                                            <Td className="text-[#7a7285]">{trip.start_time ?? '-'} / {trip.end_time ?? '-'}</Td>
                                             <Td><Badge tone={toneForStatus(trip.status)}>{trip.status}</Badge></Td>
                                             <Td>
                                                 <div className="flex flex-wrap gap-1">
@@ -252,6 +256,9 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
 
             <Modal open={tripOpen} onClose={() => setTripOpen(false)} title="Programar recorrido" wide>
                 <form onSubmit={(e) => { e.preventDefault(); saveTrip(); }} className="space-y-4">
+                    {errors.schedule && <p className="rounded-lg border border-[#f0cccc] bg-[#fbeaea] px-3 py-2 text-sm text-[#9b4148]">{errors.schedule}</p>}
+                    {errors.start_time && <p className="rounded-lg border border-[#f0cccc] bg-[#fbeaea] px-3 py-2 text-sm text-[#9b4148]">{errors.start_time}</p>}
+                    {errors.end_time && <p className="rounded-lg border border-[#f0cccc] bg-[#fbeaea] px-3 py-2 text-sm text-[#9b4148]">{errors.end_time}</p>}
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Vehículo">
                             <select className="funeraria-input" value={tripForm.vehicle_id} onChange={(e) => setTripForm({ ...tripForm, vehicle_id: e.target.value })} required>
@@ -287,7 +294,10 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                             <input className="funeraria-input" value={tripForm.waypoint2} onChange={(e) => setTripForm({ ...tripForm, waypoint2: e.target.value })} placeholder="Otra parada" />
                         </Field>
                         <Field label="Hora de inicio">
-                            <input type="time" className="funeraria-input" value={tripForm.start_time} onChange={(e) => setTripForm({ ...tripForm, start_time: e.target.value })} />
+                            <input type="time" className="funeraria-input" value={tripForm.start_time} onChange={(e) => setTripForm({ ...tripForm, start_time: e.target.value })} required />
+                        </Field>
+                        <Field label="Hora de término estimada">
+                            <input type="time" className="funeraria-input" value={tripForm.end_time} onChange={(e) => setTripForm({ ...tripForm, end_time: e.target.value })} required />
                         </Field>
                         <Field label="Contacto / responsable">
                             <input className="funeraria-input" value={tripForm.contact_name} onChange={(e) => setTripForm({ ...tripForm, contact_name: e.target.value })} placeholder="Nombre de contacto" />
@@ -299,6 +309,7 @@ export default function Fleet({ vehicles, trips, drivers, services, date, isDriv
                             <textarea rows={2} className="funeraria-input" value={tripForm.notes} onChange={(e) => setTripForm({ ...tripForm, notes: e.target.value })} placeholder="Indicaciones de ruta, acceso, horario de ceremonia, etc." />
                         </Field>
                     </div>
+                    <p className="text-xs text-[#8b8495]">Las horas de inicio y término se usan para evitar asignar el mismo vehículo o chofer en horarios que se solapen.</p>
                     <div className="flex justify-end gap-2 border-t border-[#e5dfd5] pt-4">
                         <Button variant="light" onClick={() => setTripOpen(false)}>Cancelar</Button>
                         <Button type="submit">Programar recorrido</Button>

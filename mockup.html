@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mockup - Funeraria Cristo Rey (actualizado)</title>
+  <style>
+    :root{
+      --bg:#f6f3ee; --paper:#ffffff; --ink:#2d2542; --muted:#6f6878; --line:#e5dfd5;
+      --lav:#5a4a86; --lav2:#7b68ae; --lavbg:#f1ecf8; --ok:#2f6b45; --okbg:#edf8f0; --warn:#8a5a12; --warnbg:#fbf5e8; --danger:#9b4148;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    .sidebar{background:#fbf9f6;border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;align-self:start;min-height:100vh}
+    .brand{display:flex;gap:10px;align-items:center;padding:8px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+    .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#7b68ae,#5a4a86);color:#fff;display:grid;place-items:center;font-weight:700}
+    .brand h1{font-size:15px;margin:0;line-height:1.2}.brand p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+    .nav h3{font-size:10px;letter-spacing:.08em;color:#8b8495;margin:14px 10px 8px;text-transform:uppercase}
+    .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#4f4760;text-decoration:none;font-size:13px}
+    .nav a.active{background:var(--lavbg);color:var(--lav);font-weight:600}
+    .nav a span.dot{width:6px;height:6px;border-radius:50%;background:#cfc6bf}
+    .nav a.active span.dot{background:var(--lav2)}
+    .main{padding:28px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:22px}
+    .top h2{margin:0;font-size:28px;color:#2b2440}.top p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(45,37,66,.03)}
+    .card h3{margin:0 0 4px;font-size:15px}.card .sub{margin:0 0 14px;color:var(--muted);font-size:12px}
+    .stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:28px;font-weight:700;margin-top:6px;color:var(--lav)}
+    .stat.warn .value{color:var(--warn)} .stat.ok .value{color:var(--ok)}
+    .section-title{margin:26px 0 12px;font-size:13px;font-weight:700;color:#5f576e;text-transform:uppercase;letter-spacing:.06em}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:10px 10px;border-bottom:1px solid #ece7df;text-align:left;vertical-align:middle}
+    th{font-size:11px;color:#7a7285;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+    .badge{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600}
+    .b-ok{background:var(--okbg);color:var(--ok)} .b-warn{background:var(--warnbg);color:var(--warn)} .b-lav{background:var(--lavbg);color:var(--lav)} .b-gray{background:#f3f1ed;color:#6f6878}
+    .btns{display:flex;gap:6px}.icon{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:#6a5d8f;background:#fff}
+    .note{margin-top:14px;padding:12px 14px;border-radius:10px;background:#faf8f5;border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
+    .note strong{color:var(--lav)} .map{height:210px;border-radius:12px;background:linear-gradient(180deg,#e8efe6,#dfe8dc);border:1px solid #d7e1d4;display:flex;align-items:center;justify-content:center;color:#55705a;font-size:13px;font-weight:600;margin-bottom:12px}
+    .route{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #e8e2d9}.route:last-child{border-bottom:0}
+    .route .k{min-width:92px;font-size:11px;color:#8b8495;font-weight:700;text-transform:uppercase}
+    .footer-note{margin-top:28px;padding:14px 16px;border-radius:12px;background:#f3eff8;border:1px solid #ddd3ef;color:#5a4a86;font-size:12px;line-height:1.7}
+    @media (max-width:1100px){.app{grid-template-columns:1fr}.sidebar{position:relative;min-height:auto}.g4,.g3,.g2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">CR</div>
+        <div>
+          <h1>Funeraria Cristo Rey</h1>
+          <p>Sistema de gestión</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <h3>Principal</h3>
+        <a class="active" href="#"><span class="dot"></span>Panel General</a>
+        <a href="#"><span class="dot"></span>Servicios funerarios</a>
+        <a href="#"><span class="dot"></span>Expedientes</a>
+        <a href="#"><span class="dot"></span>Calendario</a>
+        <a href="#"><span class="dot"></span>Reservas</a>
+        <h3>Operación</h3>
+        <a href="#"><span class="dot"></span>Boletas y Cobros</a>
+        <a href="#"><span class="dot"></span>Urnas y Ataúdes</a>
+        <a href="#"><span class="dot"></span>Hoja de Ruta</a>
+        <a href="#"><span class="dot"></span>Convenios</a>
+        <h3>Gestión</h3>
+        <a href="#"><span class="dot"></span>Finanzas</a>
+        <a href="#"><span class="dot"></span>Informes por Fecha</a>
+        <a href="#"><span class="dot"></span>Donativos / Auspicios</a>
+        <a href="#"><span class="dot"></span>Ausencias</a>
+        <a href="#"><span class="dot"></span>Usuarios y Roles</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <div>
+          <h2>Panel General</h2>
+          <p>Mockup actualizado con los cambios realizados hasta ahora (dashboard, flota, donativos, convenios y seguridad de impresión).</p>
+        </div>
+        <div class="pill">Estado: mockup HTML autónomo</div>
+      </div>
+
+      <div class="section-title">1. Dashboard (reordenado por prioridad)</div>
+      <div class="grid g4">
+        <div class="card stat warn"><div class="label">Alertas / por vencer</div><div class="value">3</div><div class="sub">Urgente primero</div></div>
+        <div class="card stat"><div class="label">Servicios en curso</div><div class="value">5</div><div class="sub">Seguimiento operativo</div></div>
+        <div class="card stat ok"><div class="label">Cobros del mes</div><div class="value">$4.2M</div><div class="sub">Gestión financiera</div></div>
+        <div class="card stat"><div class="label">Reservas activas</div><div class="value">8</div><div class="sub">Compromisos vigentes</div></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px;">
+        <div class="card">
+          <h3>Arriba: alertas y métricas urgentes</h3>
+          <p class="sub">Lo crítico se ve primero (vencimientos, servicios en curso, pendientes).</p>
+          <div class="route"><div class="k">Urgente</div><div>2 reservas con saldo pendiente · 1 servicio con documentación incompleta.</div></div>
+          <div class="route"><div class="k">Hoy</div><div>Servicio SRV-00021 · sala velatoria asignada · cobro pendiente.</div></div>
+        </div>
+        <div class="card">
+          <h3>Medio / Abajo: operativo-financiero y secundario</h3>
+          <p class="sub">Debajo quedan bloques operativos/financieros; al final lo secundario/complementario.</p>
+          <div class="route"><div class="k">Medio</div><div>Expedientes recientes, boletas/cobros, flota y agenda.</div></div>
+          <div class="route"><div class="k">Abajo</div><div>Resumen complementario (donativos, convenios, accesos rápidos secundarios).</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">2. Expedientes (listado limpio + enlaces seguros)</div>
+      <div class="card">
+        <h3>Expedientes de Servicios Funerarios</h3>
+        <p class="sub">Sin columna "Origen" y sin columna/etiqueta "Integridad" en la tabla principal. Se mantienen solo datos operativos y acciones.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th><th>Fecha</th><th>Fallecido/a</th><th>Contratante</th><th>Producto</th><th>Sala</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--lav);font-weight:600;">SRV-00021</td><td>09-12-2026</td><td>Juan Pérez Soto</td><td>María Soto</td><td>Plan Básico</td><td>Sala Velatoria 1</td><td><span class="badge b-warn">En curso</span></td>
+              <td><div class="btns"><div class="icon" title="Imprimir (URL firmada)">🖨</div><div class="icon" title="Editar (UUID)">✎</div><div class="icon" title="Eliminar (UUID)">🗑</div></div></td>
+            </tr>
+            <tr>
+              <td style="color:var(--lav);font-weight:600;">SRV-00020</td><td>08-12-2026</td><td>Ana Morales</td><td>Carlos Morales</td><td>Urna Roble</td><td>Capilla Central</td><td><span class="badge b-ok">Finalizado</span></td>
+              <td><div class="btns"><div class="icon">🖨</div><div class="icon">✎</div><div class="icon">🗑</div></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <strong>Seguridad aplicada:</strong> los botones usan <code>print_url</code> (URL firmada temporal) o <code>uuid</code>. Ya no se usan IDs numéricos en rutas de impresión/edición/eliminación. Las rutas de impresión requieren sesión autenticada + RBAC + firma válida (<code>signed</code>); un enlace viejo tipo <code>/expedientes/6/imprimir</code> devuelve error por diseño.
+        </div>
+      </div>
+
+      <div class="section-title">3. Hoja de Ruta / Flota (mapa y seguimiento)</div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>Mapa de ruta</h3>
+          <p class="sub">Origen/destino/paradas con vista embebida y botón para abrir en Google Maps.</p>
+          <div class="map">Mapa embebido (origen → paradas → destino) · “Abrir ruta en Google Maps”</div>
+          <div class="route"><div class="k">Origen</div><div>Funeraria Cristo Rey, Temuco, Chile (configurable)</div></div>
+          <div class="route"><div class="k">Destino</div><div>Cementerio General de Temuco</div></div>
+          <div class="route"><div class="k">Paradas</div><div>Iglesia / domicilio / punto de retiro (según servicio)</div></div>
+        </div>
+        <div class="card">
+          <h3>Seguimiento operativo</h3>
+          <p class="sub">Estado operativo (sin GPS en vivo): Programado / En curso / Finalizado.</p>
+          <table>
+            <thead><tr><th>Vehículo</th><th>Ruta</th><th>Responsable</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Carroza 1</td><td>Funeraria → Cementerio General</td><td>Juan R.</td><td><span class="badge b-warn">En curso</span></td></tr>
+              <tr><td>Van de apoyo</td><td>Funeraria → Aeropuerto La Araucanía</td><td>Pedro M.</td><td><span class="badge b-lav">Programado</span></td></tr>
+              <tr><td>Carroza 2</td><td>Servicio rural Labranza</td><td>Luis A.</td><td><span class="badge b-ok">Finalizado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title">4. Convenios activos (módulo + portada)</div>
+      <div class="card">
+        <h3>Convenios</h3>
+        <p class="sub">Registro/listado/activar-desactivar (sin borrado físico). Convenios activos visibles en el sistema y en la portada pública.</p>
+        <table>
+          <thead><tr><th>Institución</th><th>Beneficiarios</th><th>Descuento</th><th>Beneficio</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Liga Locomoción Mayor Coopeserau (LLM)</td><td>Integrantes y sus familias</td><td><strong>10%</strong></td><td>Descuento en planes y servicios funerarios</td><td><span class="badge b-ok">Activo</span></td>
+            </tr>
+            <tr>
+              <td>Sindicato San Francisco de Asís (Fundación del Magisterio de La Araucanía)</td><td>Socios y sus familias</td><td><strong>10%</strong></td><td>Descuento en planes y servicios funerarios</td><td><span class="badge b-ok">Activo</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-title">5. Donativos / Auspicios</div>
+      <div class="card">
+        <h3>Donativos / Auspicios</h3>
+        <p class="sub">Registro, filtros, estado activo/inactivo (sin borrado físico) y resumen de impacto. Vinculado a gestión de auspicios.</p>
+        <div class="grid g3">
+          <div class="card stat"><div class="label">Total donativos</div><div class="value">12</div></div>
+          <div class="card stat ok"><div class="label">Activos</div><div class="value">9</div></div>
+          <div class="card stat"><div class="label">Aporte registrado</div><div class="value">$1.8M</div></div>
+        </div>
+        <table style="margin-top:14px;">
+          <thead><tr><th>Aportante</th><th>Tipo</th><th>Monto/Aporte</th><th>Destino</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Auspicio local</td><td>Donativo</td><td>$250.000</td><td>Apoyo operativo</td><td><span class="badge b-ok">Activo</span></td></tr>
+            <tr><td>Colaborador</td><td>Auspicio</td><td>Especie</td><td>Servicio comunitario</td><td><span class="badge b-gray">Inactivo</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-note">
+        <strong>Resumen técnico incluido en este mockup:</strong> sidebar reordenado (Panel General, Servicios funerarios, Expedientes, Calendario, Reservas y resto por importancia) · dashboard por prioridad · flota con rutas/mapa/seguimiento por estado · módulo Donativos/Auspicios · módulo Convenios (2 convenios activos) · seguridad IDOR: UUID + route key en Service/Invoice/Quote/Reservation, impresión con URL firmada (<code>signed</code>) y frontend usando <code>print_url/uuid</code> (sin IDs numéricos en acciones de impresión/edición/eliminación).
+      </div>
+    </main>
+  </div>
+</body>
+</html>

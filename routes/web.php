@@ -102,6 +102,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:dueno,encargado')->group(function () {
         Route::post('flota/vehiculos', [FleetController::class, 'storeVehicle'])->name('flota.vehicles.store');
         Route::post('flota/recorridos', [FleetController::class, 'storeTrip'])->name('flota.trips.store');
+        Route::put('flota/recorridos/{trip}', [FleetController::class, 'updateTrip'])->name('flota.trips.update');
         Route::delete('flota/recorridos/{trip}', [FleetController::class, 'destroyTrip'])->name('flota.trips.destroy');
     });
 
@@ -115,4 +116,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
 

@@ -55,13 +55,13 @@ class DashboardController extends Controller
                     ->sum('total');
             }
 
-            $aging = ['0 a 30 días' => 0, '31 a 60 días' => 0, 'Más de 60 días' => 0];
+            $aging = ['0 a 30 dÃ­as' => 0, '31 a 60 dÃ­as' => 0, 'MÃ¡s de 60 dÃ­as' => 0];
             foreach ($pendingReservations as $reservation) {
                 if ($reservation->pending <= 0) {
                     continue;
                 }
                 $days = $reservation->created_at->diffInDays(now());
-                $bucket = $days <= 30 ? '0 a 30 días' : ($days <= 60 ? '31 a 60 días' : 'Más de 60 días');
+                $bucket = $days <= 30 ? '0 a 30 dÃ­as' : ($days <= 60 ? '31 a 60 dÃ­as' : 'MÃ¡s de 60 dÃ­as');
                 $aging[$bucket] += $reservation->pending;
             }
 
@@ -149,3 +149,4 @@ class DashboardController extends Controller
         ]);
     }
 }
+
