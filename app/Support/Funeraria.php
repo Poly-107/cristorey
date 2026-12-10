@@ -54,6 +54,8 @@ final class Funeraria
         'Otro aporte',
     ];
 
+    public const AGREEMENT_STATUSES = ['Activo', 'En revisión', 'Suspendido'];
+
     public const REPORT_TYPES = [
         'servicios' => 'Expedientes',
         'reservas' => 'Reservas',
@@ -98,12 +100,13 @@ final class Funeraria
             'usuarios' => false,
             'finanzas' => false,
             'donaciones' => false,
+            'convenios' => false,
         ];
 
         return match ($role) {
             'dueno' => array_map(fn () => true, $basic),
-            'encargado' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'finanzas' => true, 'informes' => true, 'ausencias' => true, 'calendario' => true, 'flota' => true, 'donaciones' => true],
-            'mostrador' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'boletas' => true, 'calendario' => true],
+            'encargado' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'finanzas' => true, 'informes' => true, 'ausencias' => true, 'calendario' => true, 'flota' => true, 'donaciones' => true, 'convenios' => true],
+            'mostrador' => [...$basic, 'servicios' => true, 'expedientes' => true, 'catalogo' => true, 'reservas' => true, 'boletas' => true, 'calendario' => true, 'convenios' => true],
             'chofer' => [...$basic, 'flota' => true],
             default => $basic,
         };

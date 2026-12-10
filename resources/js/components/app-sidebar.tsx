@@ -5,6 +5,7 @@ import {
     CalendarDays,
     ClipboardList,
     FileText,
+    Handshake,
     HeartHandshake,
     LayoutDashboard,
     Receipt,
@@ -31,19 +32,21 @@ import type { NavItem } from '@/types';
 export function AppSidebar() {
     const { can, roleLabel } = usePage().props;
 
+    // Orden solicitado: Panel, Servicios, Expedientes, Calendario, Reservas; resto por importancia operativa.
     const mainNavItems: NavItem[] = [
         { title: 'Panel General', href: dashboard().url, icon: LayoutDashboard },
         ...(can.servicios ? [{ title: 'Servicios funerarios', href: '/servicios', icon: Sparkles }] : []),
         ...(can.expedientes ? [{ title: 'Expedientes', href: '/expedientes', icon: FileText }] : []),
-        ...(can.catalogo ? [{ title: 'Urnas y Ataúdes', href: '/catalogo', icon: Archive }] : []),
+        ...(can.calendario ? [{ title: 'Calendario', href: '/calendario', icon: CalendarDays }] : []),
         ...(can.reservas ? [{ title: 'Reservas', href: '/reservas', icon: ClipboardList }] : []),
         ...(can.boletas ? [{ title: 'Boletas y Cobros', href: '/boletas', icon: Receipt }] : []),
+        ...(can.catalogo ? [{ title: 'Urnas y Ataúdes', href: '/catalogo', icon: Archive }] : []),
+        ...(can.flota ? [{ title: 'Hoja de Ruta', href: '/flota', icon: Truck }] : []),
+        ...(can.convenios ? [{ title: 'Convenios', href: '/convenios', icon: Handshake }] : []),
         ...(can.finanzas ? [{ title: 'Finanzas', href: '/finanzas', icon: Wallet }] : []),
         ...(can.informes ? [{ title: 'Informes por Fecha', href: '/informes', icon: BarChart3 }] : []),
         ...(can.donaciones ? [{ title: 'Donativos / Auspicios', href: '/donaciones', icon: HeartHandshake }] : []),
         ...(can.ausencias ? [{ title: 'Ausencias', href: '/ausencias', icon: Users }] : []),
-        ...(can.calendario ? [{ title: 'Calendario', href: '/calendario', icon: CalendarDays }] : []),
-        ...(can.flota ? [{ title: 'Hoja de Ruta', href: '/flota', icon: Truck }] : []),
         ...(can.usuarios ? [{ title: 'Usuarios y Roles', href: '/usuarios', icon: Users }] : []),
     ];
 

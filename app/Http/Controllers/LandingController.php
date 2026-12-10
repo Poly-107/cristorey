@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Agreement;
 use App\Models\CatalogItem;
 use App\Models\FuneralPackage;
 use Inertia\Inertia;
@@ -26,6 +27,10 @@ class LandingController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'description', 'base_price', 'includes']),
+            'agreements' => Agreement::where('active', true)
+                ->where('status', 'Activo')
+                ->orderBy('institution_name')
+                ->get(['id', 'institution_name', 'beneficiaries', 'discount_percent', 'benefit_description']),
             'flow' => ['Reserva', 'Abonos', 'Pago total', 'Boleta'],
         ]);
     }

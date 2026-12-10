@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbsenceController;
+use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
@@ -56,6 +57,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('calendario', [CalendarController::class, 'store'])->name('calendario.store');
         Route::put('calendario/{calendarEvent}', [CalendarController::class, 'update'])->name('calendario.update');
         Route::delete('calendario/{calendarEvent}', [CalendarController::class, 'destroy'])->name('calendario.destroy');
+
+        Route::resource('convenios', AgreementController::class)
+            ->except(['show', 'create', 'edit', 'destroy'])
+            ->names('convenios')->parameters(['convenios' => 'agreement']);
+        Route::patch('convenios/{agreement}/estado', [AgreementController::class, 'toggleActive'])->name('convenios.toggle');
     });
 
     // Emisión de boletas: gerencia y mostrador
