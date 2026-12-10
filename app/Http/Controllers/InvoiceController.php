@@ -10,6 +10,7 @@ use App\Support\Funeraria;
 use App\Support\Notifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 
 class InvoiceController extends Controller
@@ -36,8 +37,13 @@ class InvoiceController extends Controller
             ? $reservations->first(fn (Reservation $reservation) => $reservation->id === $reservationId)
             : null;
 
+        $invoices = $query->get()->map(function (Invoice $invoice) {
+            $invoice->setAttribute('print_url', URL::temporarySignedRoute('boletas.print', now()->addMinutes(30), ['invoice' => $invoice->uuid]));
+            return $invoice;
+        });
+
         return Inertia::render('invoices/index', [
-            'invoices' => $query->get(),
+            'invoices' => $invoices,
             'services' => Service::orderByDesc('service_date')->get(['id', 'code', 'deceased_name', 'contractor_name', 'contractor_email']),
             'reservations' => $reservations,
             'selectedReservation' => $selectedReservation,
@@ -63,8 +69,8 @@ class InvoiceController extends Controller
         if (! $items && $reservation) {
             $items = [[
                 'description' => $reservation->product
-                    ? 'Reserva '.$reservation->folio.' · '.$reservation->product->name
-                    : 'Reserva '.$reservation->folio.' · '.$reservation->customer_name,
+                    ? 'Reserva '.$reservation->folio.' Â· '.$reservation->product->name
+                    : 'Reserva '.$reservation->folio.' Â· '.$reservation->customer_name,
                 'quantity' => 1,
                 'unit_price' => $reservation->total_value,
             ]];
@@ -121,8 +127,8 @@ class InvoiceController extends Controller
             $reservation = $invoice->load('reservation.product')->reservation;
             $items = [[
                 'description' => $reservation?->product
-                    ? 'Reserva '.$reservation->folio.' · '.$reservation->product->name
-                    : 'Reserva '.($reservation?->folio ?? '').' · '.($reservation?->customer_name ?? 'Cliente'),
+                    ? 'Reserva '.$reservation->folio.' Â· '.$reservation->product->name
+                    : 'Reserva '.($reservation?->folio ?? '').' Â· '.($reservation?->customer_name ?? 'Cliente'),
                 'quantity' => 1,
                 'unit_price' => $reservation?->total_value ?? 0,
             ]];
@@ -231,3 +237,4 @@ class InvoiceController extends Controller
         return $prefix.str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
     }
 }
+

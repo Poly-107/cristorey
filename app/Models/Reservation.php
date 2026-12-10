@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Reservation extends Model
 {
@@ -14,6 +15,20 @@ class Reservation extends Model
     ];
 
     protected $appends = ['pending'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Reservation $reservation): void {
+            if (empty($reservation->uuid)) {
+                $reservation->uuid = (string) Str::uuid();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     public function product(): BelongsTo
     {

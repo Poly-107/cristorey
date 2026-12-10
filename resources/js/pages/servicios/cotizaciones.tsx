@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+﻿import { Head, Link, router } from '@inertiajs/react';
 import { Archive, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -27,6 +27,7 @@ type QuoteItem = {
 
 type Quote = {
     id: number;
+    uuid: string;
     folio: string;
     customer_name: string;
     customer_email: string | null;
@@ -152,7 +153,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
     };
 
     const contratar = (quote: Quote) => {
-        if (!window.confirm(`¿Contratar ${quote.folio}? Se creará un expediente y la cotización quedará cerrada.`)) return;
+        if (!window.confirm(`Â¿Contratar ${quote.folio}? Se crearÃ¡ un expediente y la cotizaciÃ³n quedarÃ¡ cerrada.`)) return;
 
         router.post(`/servicios/cotizaciones/${quote.id}/contratar`, { send_email: true }, { preserveScroll: true });
     };
@@ -170,7 +171,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                 <PageHeader
                     title="Cotizaciones de servicios funerarios"
                     subtitle="Arme una propuesta desde un paquete o producto; al contratar se genera el expediente."
-                    actions={<Button onClick={openCreate}><Plus className="size-4" /> Nueva cotización</Button>}
+                    actions={<Button onClick={openCreate}><Plus className="size-4" /> Nueva cotizaciÃ³n</Button>}
                 />
 
                 <div className="mb-5 flex flex-wrap gap-2">
@@ -186,8 +187,8 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                 </div>
 
                 <div className="mb-5 rounded-lg border border-[#e5dfd5] bg-[#faf8f5] p-3 text-sm text-[#6f6878]">
-                    La cotización no descuenta stock ni emite boletas. Al contratar se crea el expediente
-                    y desde ahí continúa: reserva → abonos → pago total → boleta. El IVA y el AFP se
+                    La cotizaciÃ³n no descuenta stock ni emite boletas. Al contratar se crea el expediente
+                    y desde ahÃ­ continÃºa: reserva â†’ abonos â†’ pago total â†’ boleta. El IVA y el AFP se
                     calculan definitivamente al emitir la boleta.
                 </div>
 
@@ -201,7 +202,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                                     <Th>Folio</Th>
                                     <Th>Cliente</Th>
                                     <Th>Fecha servicio</Th>
-                                    <Th>Servicio / ítems</Th>
+                                    <Th>Servicio / Ã­tems</Th>
                                     <Th>Total estimado</Th>
                                     <Th>Estado</Th>
                                     <Th>Expediente</Th>
@@ -214,12 +215,12 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                                         <Td className="font-medium text-[#5a4a86]">{quote.folio}</Td>
                                         <Td>
                                             <div>{quote.customer_name}</div>
-                                            <div className="text-xs text-[#8b8495]">{quote.customer_email ?? '—'}</div>
+                                            <div className="text-xs text-[#8b8495]">{quote.customer_email ?? 'â€”'}</div>
                                         </Td>
                                         <Td className="text-[#7a7285]">{dateES(quote.service_date)}</Td>
                                         <Td className="text-[#7a7285]">
-                                            <div>{quote.package?.name ?? 'Ítems libres'}</div>
-                                            <div className="text-xs text-[#a49cac]">{quote.items.length} ítem(s)</div>
+                                            <div>{quote.package?.name ?? 'Ãtems libres'}</div>
+                                            <div className="text-xs text-[#a49cac]">{quote.items.length} Ã­tem(s)</div>
                                         </Td>
                                         <Td className="font-medium">{clp(quote.total)}</Td>
                                         <Td><Badge tone={statusTone(quote.status)}>{quote.status}</Badge></Td>
@@ -229,7 +230,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                                                     {quote.service.code}
                                                 </Link>
                                             ) : (
-                                                '—'
+                                                'â€”'
                                             )}
                                         </Td>
                                         <Td>
@@ -250,7 +251,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                                                     <Button
                                                         variant="ghost"
                                                         title="Eliminar"
-                                                        onClick={() => deleteRecord(`/servicios/cotizaciones/${quote.id}`, '¿Eliminar esta cotización?')}
+                                                        onClick={() => deleteRecord(`/servicios/cotizaciones/${quote.id}`, 'Â¿Eliminar esta cotizaciÃ³n?')}
                                                     >
                                                         <Trash2 className="size-4" />
                                                     </Button>
@@ -265,7 +266,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                 </Card>
             </div>
 
-            <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Editar cotización' : 'Nueva cotización'} wide>
+            <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Editar cotizaciÃ³n' : 'Nueva cotizaciÃ³n'} wide>
                 <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="space-y-5">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Cliente / contratante">
@@ -282,9 +283,9 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                         </Field>
                         <Field label="Paquete de servicio" className="sm:col-span-2">
                             <select className="funeraria-input" value={form.funeral_package_id} onChange={(e) => selectPackage(e.target.value)}>
-                                <option value="">Sin paquete (ítems libres)</option>
+                                <option value="">Sin paquete (Ã­tems libres)</option>
                                 {packages.map((item) => (
-                                    <option key={item.id} value={item.id}>{item.code} · {item.name} · {clp(item.base_price)}</option>
+                                    <option key={item.id} value={item.id}>{item.code} Â· {item.name} Â· {clp(item.base_price)}</option>
                                 ))}
                             </select>
                         </Field>
@@ -292,13 +293,13 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
 
                     <div className="rounded-lg border border-[#e5dfd5] bg-[#faf8f5] p-4">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-sm font-semibold text-[#2d2542]">Ítems de la cotización</p>
-                            <Field label="Agregar producto del catálogo" className="sm:w-72">
+                            <p className="text-sm font-semibold text-[#2d2542]">Ãtems de la cotizaciÃ³n</p>
+                            <Field label="Agregar producto del catÃ¡logo" className="sm:w-72">
                                 <select className="funeraria-input" value="" onChange={(e) => addProduct(e.target.value)}>
-                                    <option value="">Seleccionar producto…</option>
+                                    <option value="">Seleccionar productoâ€¦</option>
                                     {products.map((product) => (
                                         <option key={product.id} value={product.id}>
-                                            {product.name} · {clp(product.price_clp)} · stock {product.stock}
+                                            {product.name} Â· {clp(product.price_clp)} Â· stock {product.stock}
                                         </option>
                                     ))}
                                 </select>
@@ -308,7 +309,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                         <div className="mt-4 space-y-3">
                             {form.items.map((item, index) => (
                                 <div key={index} className="grid gap-2 sm:grid-cols-[1fr_90px_130px_auto] sm:items-end">
-                                    <Field label="Descripción">
+                                    <Field label="DescripciÃ³n">
                                         <input
                                             className="funeraria-input"
                                             value={item.description}
@@ -324,7 +325,7 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                                     </Field>
                                     <Button
                                         variant="ghost"
-                                        title="Quitar ítem"
+                                        title="Quitar Ã­tem"
                                         onClick={() => setForm((current) => ({ ...current, items: current.items.filter((_, position) => position !== index) }))}
                                     >
                                         <Trash2 className="size-4" />
@@ -338,11 +339,11 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
                             className="mt-3"
                             onClick={() => setForm((current) => ({ ...current, items: [...current.items, { description: '', quantity: '1', unit_price: '0' }] }))}
                         >
-                            <Plus className="size-4" /> Agregar ítem
+                            <Plus className="size-4" /> Agregar Ã­tem
                         </Button>
 
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5dfd5] pt-4 text-sm">
-                            <span className="text-[#7a7285]">Neto {clp(estimate)} · IVA 19% {clp(iva)}</span>
+                            <span className="text-[#7a7285]">Neto {clp(estimate)} Â· IVA 19% {clp(iva)}</span>
                             <span className="font-semibold text-[#2d2542]">Total estimado: {clp(estimate + iva)}</span>
                         </div>
                     </div>
@@ -353,15 +354,16 @@ export default function Cotizaciones({ quotes, packages, products, statuses }: P
 
                     <p className="flex items-center gap-2 text-xs text-[#8b8495]">
                         <Archive className="size-4 text-[#7b68ae]" />
-                        {statuses.join(' · ')}. Solo se pueden editar cotizaciones en estado Cotizada.
+                        {statuses.join(' Â· ')}. Solo se pueden editar cotizaciones en estado Cotizada.
                     </p>
 
                     <div className="flex justify-end gap-2 border-t border-[#e5dfd5] pt-4">
                         <Button variant="light" onClick={() => setOpen(false)}>Cancelar</Button>
-                        <Button type="submit">{editing ? 'Guardar cambios' : 'Guardar cotización'}</Button>
+                        <Button type="submit">{editing ? 'Guardar cambios' : 'Guardar cotizaciÃ³n'}</Button>
                     </div>
                 </form>
             </Modal>
         </>
     );
 }
+

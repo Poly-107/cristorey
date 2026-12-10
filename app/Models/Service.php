@@ -6,6 +6,7 @@ use App\Support\ServiceIntegrity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Service extends Model
 {
@@ -27,6 +28,12 @@ class Service extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (Service $service): void {
+            if (empty($service->uuid)) {
+                $service->uuid = (string) Str::uuid();
+            }
+        });
+
         static::saved(function (Service $service): void {
             $hash = ServiceIntegrity::hash($service);
 
@@ -39,6 +46,11 @@ class Service extends Model
                 'integrity_sealed_at' => now(),
             ])->saveQuietly();
         });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
     }
 
     /**

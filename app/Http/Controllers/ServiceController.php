@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Support\Funeraria;
 use App\Support\Notifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 
 class ServiceController extends Controller
@@ -29,8 +30,13 @@ class ServiceController extends Controller
             $query->where('status', $request->string('status')->toString());
         }
 
+        $services = $query->get()->map(function (Service $service) {
+            $service->setAttribute('print_url', URL::temporarySignedRoute('expedientes.print', now()->addMinutes(30), ['service' => $service->uuid]));
+            return $service;
+        });
+
         return Inertia::render('services/index', [
-            'services' => $query->get(),
+            'services' => $services,
             'products' => CatalogItem::where('active', true)->orderBy('name')->get(['id', 'name', 'category', 'stock']),
             'statuses' => Funeraria::SERVICE_STATUSES,
             'rooms' => ['Sala Velatoria 1', 'Sala Velatoria 2', 'Sala Velatoria 3', 'Capilla Central', 'Sala de Ceremonias'],
